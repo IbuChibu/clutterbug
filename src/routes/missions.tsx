@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { BugSprite } from "@/components/clutterbug/sprites";
 import { useGame } from "@/components/clutterbug/game-provider";
-import { ErrorBox, Stars, usePhoto, pageMeta } from "@/components/clutterbug/shared";
+import { ErrorBox, PrivacyNote, Stars, usePhoto, pageMeta } from "@/components/clutterbug/shared";
 import { generateMission, evaluateMission } from "@/lib/clutterbug/api";
 import { generateMissionFn, evaluateMissionFn } from "@/lib/clutterbug/inspection.functions";
 import { getPhoto, savePhoto, deletePhotos } from "@/lib/clutterbug/photos";
@@ -433,6 +433,7 @@ function Missions() {
                   <div>
                     <h2>Your tasks appear here.</h2>
                     <p>Add a before photo, then analyse your space to reveal your quest.</p>
+                    <PrivacyNote />
                   </div>
                 </div>
               )}

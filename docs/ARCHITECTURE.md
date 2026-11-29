@@ -79,28 +79,26 @@ notes.
 - rewards for incomplete or unverifiable objectives;
 - mismatched original clutter score or mission totals.
 
-## AI providers
+## AI provider
 
-### Current committed provider
+`src/lib/clutterbug/gemini.server.ts` uses Google's `@google/genai` server SDK. The demo is pinned
+to `gemini-3.5-flash-lite` through `GEMINI_MODEL`; it was selected after `gemini-3.8-flash` returned
+temporary high-demand errors and `gemini-3.5-flash` timed out on the structured image request.
 
-`src/lib/clutterbug/inspection.server.ts` currently uses `@lovable.dev/ai-gateway` with
-`openai/gpt-6-astra`. Local AI calls require a server-side `LOVABLE_API_KEY`, which the checked-in
-environment does not contain.
-
-### Approved demo target
-
-The user has approved a full replacement with Google's current `@google/genai` server SDK. The
-target design is:
+The implemented provider boundary:
 
 - `GEMINI_API_KEY` and the selected model are read only in server code;
 - validated images are sent as inline image parts;
 - mission and evaluation responses use structured JSON and the existing Zod contracts;
-- provider errors map to safe, specific UI messages;
-- the same provider path runs locally and on Render;
-- the Lovable AI Gateway dependency and `LOVABLE_API_KEY` are removed after verification.
+- maps provider errors to safe, specific UI messages;
+- runs locally and is intended to run unchanged on Render;
+- has no Lovable AI Gateway or `LOVABLE_API_KEY` runtime dependency.
 
 The repository is not connected back to Lovable. The user has explicitly authorized this provider
 replacement in the project-owned `AGENTS.md`.
+
+The supplied desk pair passed the real local provider path: Gemini confirmed the same space,
+calculated 93% improvement, returned five stars, and produced schema-valid objective rewards.
 
 ## Deterministic game boundary
 

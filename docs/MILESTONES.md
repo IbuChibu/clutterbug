@@ -31,21 +31,23 @@ Exit criteria:
 Goal: make the same photographic inspection path work locally and on Render using the user's Gemini
 API account.
 
-- [ ] Add the current Google Gen AI server SDK.
-- [ ] Select and pin a Gemini model that supports image understanding and structured JSON within
+Status: complete locally on 29 November 2026. Render verification remains in D4.
+
+- [x] Add the current Google Gen AI server SDK.
+- [x] Select and pin a Gemini model that supports image understanding and structured JSON within
       the user's available quota.
-- [ ] Read `GEMINI_API_KEY` and `GEMINI_MODEL` only in server code.
-- [ ] Convert validated image blobs into Gemini inline image parts.
-- [ ] Port mission-generation and before/after-evaluation prompts without weakening safety or
+- [x] Read `GEMINI_API_KEY` and `GEMINI_MODEL` only in server code.
+- [x] Convert validated image blobs into Gemini inline image parts.
+- [x] Port mission-generation and before/after-evaluation prompts without weakening safety or
       same-space checks.
-- [ ] Parse every response with the existing Zod schemas and retain deterministic percentage, XP,
+- [x] Parse every response with the existing Zod schemas and retain deterministic percentage, XP,
       level, and bug logic.
-- [ ] Map missing credentials, authentication, quota, safety, timeout, network, and malformed JSON
+- [x] Map missing credentials, authentication, quota, safety, timeout, network, and malformed JSON
       failures to specific user-facing recovery messages.
-- [ ] Add mocked provider tests for successful and failed mission generation and evaluation.
-- [ ] Remove `@lovable.dev/ai-gateway`, generated gateway types, and `LOVABLE_API_KEY` usage only
+- [x] Add mocked provider tests for successful and failed mission generation and evaluation.
+- [x] Remove `@lovable.dev/ai-gateway`, generated gateway types, and `LOVABLE_API_KEY` usage only
       after the Gemini path passes locally.
-- [ ] Update privacy copy to state that photos are stored locally and sent to Google for analysis.
+- [x] Update privacy copy to state that photos are stored locally and sent to Google for analysis.
 
 Exit criteria:
 
@@ -53,6 +55,14 @@ Exit criteria:
 - No provider key or provider SDK enters the browser bundle.
 - Different-space, unchanged, malformed, or failed inspections award no XP or bugs.
 - The application no longer requires the Lovable AI Gateway at runtime.
+
+Verification evidence:
+
+- 47 automated tests pass across 4 files.
+- TypeScript and the production build pass.
+- The Google SDK appears only in the generated server bundle, not the browser assets.
+- The supplied desk pair completed through real Gemini calls using `gemini-3.5-flash-lite`:
+  same-space verification passed, improvement was 93%, and the validated result earned five stars.
 
 ## Milestone D2 — Guided mission sequence
 

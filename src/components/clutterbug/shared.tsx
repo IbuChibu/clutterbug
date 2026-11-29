@@ -170,7 +170,7 @@ export function PrivacyNote() {
   return (
     <span className="inline-flex items-center gap-1.5">
       <ShieldCheck className="size-3.5" />
-      Your photos stay on this device
+      Stored on this device; sent to Gemini only when you request analysis
     </span>
   );
 }

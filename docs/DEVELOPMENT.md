@@ -39,10 +39,10 @@ rule:
 
 ```env
 GEMINI_API_KEY=replace-with-your-key
-GEMINI_MODEL=replace-with-the-approved-model
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
-These variables are planned inputs until the Gemini milestone is implemented. Never name a secret
+The current demo model is `gemini-3.5-flash-lite`. Never name the secret
 `VITE_GEMINI_API_KEY`; all `VITE_*` values are browser-exposed.
 
 For Render, configure private values in the service's Environment settings rather than committing
@@ -54,7 +54,6 @@ Do not manually edit:
 
 - `src/routeTree.gen.ts`;
 - files whose headers say they are automatically generated;
-- `src/generated/ai-gateway/*` while the gateway still exists;
 - generated Supabase integration files;
 - `drizzle/` or `supabase/migrations/`.
 
@@ -64,7 +63,7 @@ Change database schema through Lovable. Route conventions are documented in `src
 
 Recorded on 29 November 2026:
 
-- `bun run test`: 42 tests passed across 3 files.
+- `bun run test`: 47 tests passed across 4 files after the Gemini provider tests were added.
 - `bun run build`: passed with existing deprecation and bundle-size warnings.
 - `bun run lint`: failed with 185 errors and 9 warnings. Most errors are formatting reports against
   generated AI Gateway and Supabase files; one error is in `src/lib/clutterbug/game.test.ts`.
