@@ -1,18 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import {
-  Camera,
-  Upload,
-  ArrowRight,
-  ArrowLeft,
-  Clock,
-  Flag,
-  CheckCircle2,
-  BookOpen,
-  Images,
-  Trash2,
-} from "lucide-react";
+import { BookOpen, Camera, CheckCircle2, Clock, Flag, Images, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { BugSprite } from "@/components/clutterbug/sprites";
@@ -37,6 +26,7 @@ function Missions() {
   const draft = state.draft;
   const input = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
+  const errorRegion = useRef<HTMLDivElement>(null);
   const photoTarget = useRef<"before" | "after">("before");
   const requestMission = useServerFn(generateMissionFn);
   const requestEvaluation = useServerFn(evaluateMissionFn);
@@ -45,7 +35,6 @@ function Missions() {
   const [revision, setRevision] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const [slide, setSlide] = useState(0);
-  const touchX = useRef(0);
   const [resultId, setResultId] = useState<string | null>(null);
   const [discard, setDiscard] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -54,8 +43,7 @@ function Missions() {
   const after = usePhoto(draft?.id ?? "", "after", revision);
   const stage = draft?.stage ?? "upload";
   const mission = draft?.mission;
-  const result = state.missions.find((m) => m.id === resultId);
-  const active = stage === "active" || stage === "after";
+  const result = state.missions.find((item) => item.id === resultId);
 
   useEffect(() => {
     if (stage !== "active" || !draft?.startedAt) return;
@@ -65,6 +53,10 @@ function Missions() {
     const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
   }, [stage, draft?.startedAt]);
+
+  useEffect(() => {
+    if (error) errorRegion.current?.focus();
+  }, [error]);
 
   function openPhoto(side: "before" | "after", useCamera = false) {
     if (loading || saving) return;
@@ -88,10 +80,18 @@ function Missions() {
     try {
       const current: Draft = draft ?? { id: crypto.randomUUID(), stage: "upload", checked: [] };
       await savePhoto(current.id, side, file);
-      if (!draft) saveDraft(current);
-      setRevision((v) => v + 1);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Your photo couldn’t be saved.");
+      if (!draft) {
+        saveDraft(current);
+      } else if (side === "after") {
+        saveDraft({
+          ...current,
+          stage: "after",
+          elapsedSeconds: current.elapsedSeconds ?? elapsed,
+        });
+      }
+      setRevision((value) => value + 1);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Your photo couldn’t be saved.");
     } finally {
       setSaving(false);
       if (input.current) input.current.value = "";
@@ -109,10 +109,10 @@ function Missions() {
       const generated = await generateMission(photo, requestMission);
       setSlide(0);
       saveDraft({ ...draft, mission: generated, stage: "briefing" });
-    } catch (e) {
+    } catch (cause) {
       setError(
-        e instanceof Error
-          ? e.message
+        cause instanceof Error
+          ? cause.message
           : "The inspector couldn’t analyse your space. Please try again.",
       );
     } finally {
@@ -120,14 +120,32 @@ function Missions() {
     }
   }
 
+  function startMission() {
+    if (!draft || !mission) return;
+    const { elapsedSeconds: _previousElapsed, ...freshDraft } = draft;
+    saveDraft({ ...freshDraft, stage: "active", startedAt: Date.now() });
+    setElapsed(0);
+    setError("");
+  }
+
+  function finishTidying() {
+    if (!draft || !mission) return;
+    saveDraft({ ...draft, stage: "after", elapsedSeconds: elapsed });
+    setError("");
+  }
+
   async function inspect() {
     if (!draft || !mission || loading) return;
     setError("");
     setLoading("evaluate");
     try {
-      const [b, a] = await Promise.all([getPhoto(draft.id, "before"), getPhoto(draft.id, "after")]);
-      if (!b || !a) throw new Error("Both photographs are needed for inspection.");
-      const evaluation = await evaluateMission(mission, b, a, requestEvaluation);
+      const [beforePhoto, afterPhoto] = await Promise.all([
+        getPhoto(draft.id, "before"),
+        getPhoto(draft.id, "after"),
+      ]);
+      if (!beforePhoto || !afterPhoto)
+        throw new Error("Both photographs are needed for inspection.");
+      const evaluation = await evaluateMission(mission, beforePhoto, afterPhoto, requestEvaluation);
       finish({
         id: draft.id,
         mission,
@@ -137,10 +155,10 @@ function Missions() {
         bugs: [],
       });
       setResultId(draft.id);
-    } catch (e) {
+    } catch (cause) {
       setError(
-        e instanceof Error
-          ? e.message
+        cause instanceof Error
+          ? cause.message
           : "The inspector couldn’t compare your photos. Please try again.",
       );
     } finally {
@@ -158,61 +176,45 @@ function Missions() {
       setElapsed(0);
       setSlide(0);
       setOpened(false);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Your draft couldn’t be removed.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Your draft couldn’t be removed.");
     }
   }
 
+  function resetView() {
+    setResultId(null);
+    setOpened(false);
+    setError("");
+    setElapsed(0);
+    setSlide(0);
+  }
+
   const previousLevel = result
-    ? stats(state.missions.filter((m) => m.id !== result.id)).level
+    ? stats(state.missions.filter((item) => item.id !== result.id)).level
     : stats(state.missions).level;
   const currentLevel = stats(state.missions).level;
   const objectives = mission?.objectives ?? [];
   const taskIndex = Math.min(slide, Math.max(0, objectives.length - 1));
   const objective = objectives[taskIndex];
-  const go = (n: number) => {
-    if (objectives.length) setSlide((n + objectives.length) % objectives.length);
-  };
   const seconds = stage === "after" ? (draft?.elapsedSeconds ?? elapsed) : elapsed;
   const total = mission ? durationSeconds(mission.estimated_duration) : 0;
   const left = total - seconds;
-  const abs = Math.abs(left);
+  const absoluteTime = Math.abs(left);
   const time = mission
-    ? `${left < 0 && active ? "+" : ""}${String(Math.floor(abs / 60)).padStart(2, "0")}:${String(abs % 60).padStart(2, "0")}`
+    ? `${left < 0 && stage === "active" ? "+" : ""}${String(Math.floor(absoluteTime / 60)).padStart(2, "0")}:${String(absoluteTime % 60).padStart(2, "0")}`
     : "--:--";
-
-  let dockLabel = "Add before photo";
-  if (loading === "generate") dockLabel = "Analysing your space…";
-  else if (loading === "evaluate") dockLabel = "Inspecting your transformation…";
-  else if (result) dockLabel = "Another little adventure";
-  else if (before && !mission) dockLabel = "Analyse Space";
-  else if (mission && stage === "briefing") dockLabel = "Start Mission";
-  else if (mission && active && !after) dockLabel = "Add after photo";
-  else if (mission && active && after) dockLabel = "Inspect Transformation";
-
-  function primaryAction() {
-    if (result) {
-      setResultId(null);
-      setOpened(false);
-      setError("");
-      setElapsed(0);
-      setSlide(0);
-    } else if (!before) openPhoto("before");
-    else if (!mission) void analyse();
-    else if (stage === "briefing" && draft) {
-      saveDraft({ ...draft, stage: "active", startedAt: Date.now() });
-      setElapsed(0);
-      setError("");
-    } else if (active && !after) openPhoto("after");
-    else if (active && after) void inspect();
-  }
 
   if (!draft && !result && !opened) {
     return (
       <section className="mission-start" aria-label="Start a tidying mission">
         <BugSprite />
+        <div className="mission-start-copy">
+          <span className="eyebrow">A SMALL QUEST AWAITS</span>
+          <h1>Ready to clear one space?</h1>
+          <p>Take a photo and Clutterbug will turn it into a few simple steps.</p>
+        </div>
         <Button variant="pixel" className="mission-start-button" onClick={() => setOpened(true)}>
-          <Flag /> Start Mission <ArrowRight />
+          <Flag /> Start mission
         </Button>
       </section>
     );
@@ -220,14 +222,14 @@ function Missions() {
 
   return (
     <>
-      <div className="mission-console">
+      <main className="mission-guide">
         <input
           ref={input}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           className="hidden"
           aria-label="Upload mission photograph"
-          onChange={(e) => void choose(e.target.files?.[0])}
+          onChange={(event) => void choose(event.target.files?.[0])}
         />
         <input
           ref={camera}
@@ -236,231 +238,233 @@ function Missions() {
           capture="environment"
           className="hidden"
           aria-label="Take mission photograph"
-          onChange={(e) => void choose(e.target.files?.[0])}
+          onChange={(event) => void choose(event.target.files?.[0])}
         />
 
-        <header className="console-header">
-          <div className="console-heading">
-            <span className="eyebrow">{result ? "QUEST COMPLETE" : "TIDY CONSOLE"}</span>
-            <h1>
-              {result?.mission.mission_name ?? mission?.mission_name ?? "Your next tidy quest"}
-            </h1>
+        <header className="guide-header">
+          <div>
+            <span className="eyebrow">{result ? "QUEST COMPLETE" : stepLabel(stage, loading)}</span>
+            <h1>{result?.mission.mission_name ?? mission?.mission_name ?? "Your tidy quest"}</h1>
           </div>
-          <div className="console-status">
-            {mission && !result && (
-              <>
-                <span className="console-stat">{mission.clutter_score} clutter</span>
-                <span className="console-stat console-difficulty">
-                  ★ {mission.difficulty_rating}/5
-                </span>
-                <span className="console-stat">{durationLabel(mission.estimated_duration)}</span>
-              </>
-            )}
-            {draft && !result && (
-              <button
-                className="console-icon-button"
-                aria-label="Discard this quest"
-                onClick={() => setDiscard(true)}
-                disabled={!!loading}
-              >
-                <Trash2 />
-              </button>
-            )}
-          </div>
+          {draft && !result && (
+            <button
+              className="guide-discard"
+              aria-label="Discard this quest"
+              onClick={() => setDiscard(true)}
+              disabled={!!loading}
+            >
+              <Trash2 />
+            </button>
+          )}
         </header>
 
-        <div className="console-photos">
-          <PhotoBay
-            side="before"
-            src={result ? "" : before}
-            id={result?.id}
-            disabled={!!mission || !!loading || saving}
-            saving={saving}
-            onUpload={() => openPhoto("before")}
-            onCamera={() => openPhoto("before", true)}
-          />
-          <PhotoBay
-            side="after"
-            src={result ? "" : after}
-            id={result?.id}
-            disabled={!active || !!loading || saving}
-            locked={!active}
-            saving={saving}
-            onUpload={() => openPhoto("after")}
-            onCamera={() => openPhoto("after", true)}
-          />
-        </div>
-
-        <section className="console-hud" aria-label="Tidy timer and mission tasks">
-          {loading ? (
-            <div className="console-loading" role="status" aria-live="polite">
-              <BugSprite />
-              <div>
-                <h2>
-                  {loading === "generate"
-                    ? "A tiny detective is on the case…"
-                    : "Inspecting your little victories…"}
-                </h2>
-                <p>
-                  {loading === "generate"
-                    ? "Finding a few small steps with a big difference."
-                    : "Comparing your before and after photos."}
-                </p>
-              </div>
+        {loading ? (
+          <section className="guide-card guide-loading" role="status" aria-live="polite">
+            <BugSprite />
+            <span className="eyebrow">
+              {loading === "generate" ? "READING THE ROOM" : "CHECKING THE GLOW-UP"}
+            </span>
+            <h2>
+              {loading === "generate" ? "Finding your easiest wins…" : "Comparing your photos…"}
+            </h2>
+            <p>
+              {loading === "generate"
+                ? "Clutterbug is turning this space into a short, achievable quest."
+                : "Clutterbug is checking the transformation and counting your rewards."}
+            </p>
+          </section>
+        ) : result ? (
+          <section className="guide-card guide-result">
+            <div className="guide-result-photo">
+              <ResultPhoto id={result.id} side="after" />
             </div>
-          ) : result ? (
-            <div className="console-victory">
-              <div className="console-result-score">
-                <span className="eyebrow">MISSION COMPLETE!</span>
-                <strong>+{result.evaluation.total_xp_earned} XP</strong>
-                <span>{result.evaluation.percentage_improvement}% less clutter</span>
-                <Stars value={result.evaluation.star_rating} />
-                {currentLevel > previousLevel && (
-                  <span className="level-badge">LEVEL UP! · LV. {currentLevel}</span>
-                )}
-              </div>
-              <div className="console-result-copy">
-                <p>{result.evaluation.victory_message}</p>
-                {result.bugs.length > 0 && (
-                  <div className="console-discoveries">
-                    {result.bugs.map((id) => (
-                      <div key={id} title={BUGS.find((b) => b.id === id)?.name}>
-                        <BugSprite id={id} />
-                        <span>{BUGS.find((b) => b.id === id)?.name}</span>
-                      </div>
-                    ))}
+            <span className="eyebrow">MISSION COMPLETE!</span>
+            <strong>+{result.evaluation.total_xp_earned} XP</strong>
+            <h2>{result.evaluation.percentage_improvement}% less clutter</h2>
+            <Stars value={result.evaluation.star_rating} />
+            <p>{result.evaluation.victory_message}</p>
+            {currentLevel > previousLevel && (
+              <span className="level-badge">LEVEL UP! · LV. {currentLevel}</span>
+            )}
+            {result.bugs.length > 0 && (
+              <div className="guide-discoveries">
+                {result.bugs.map((id) => (
+                  <div key={id}>
+                    <BugSprite id={id} />
+                    <span>{BUGS.find((bug) => bug.id === id)?.name}</span>
                   </div>
-                )}
-                <div className="console-result-links">
-                  <Link to="/bug-dex">
-                    <BookOpen /> Bug Dex
-                  </Link>
-                  <Link to="/tidy-album">
-                    <Images /> Tidy Album
-                  </Link>
-                </div>
+                ))}
               </div>
+            )}
+            <div className="guide-links">
+              <Link to="/bug-dex">
+                <BookOpen /> Bug Dex
+              </Link>
+              <Link to="/tidy-album">
+                <Images /> Tidy Album
+              </Link>
             </div>
-          ) : (
-            <>
-              <div className={`console-timer${left < 0 && active ? " overtime" : ""}`}>
-                <span className="console-timer-label">
-                  <Clock />{" "}
-                  {stage === "briefing"
-                    ? "Estimated time"
-                    : left < 0 && active
-                      ? "Bonus time"
-                      : "Time left"}
-                </span>
-                <div className="console-timer-digits" role="timer">
-                  {time}
-                </div>
-                <span className="console-timer-note">
-                  {mission
-                    ? stage === "briefing"
-                      ? "Starts with your quest"
-                      : `${draft?.checked.length ?? 0}/${objectives.length} tasks done`
-                    : "Ready when you are"}
-                </span>
-              </div>
-
-              {mission && objective && draft ? (
-                <div
-                  className="console-tasks"
-                  onTouchStart={(e) => (touchX.current = e.touches[0]!.clientX)}
-                  onTouchEnd={(e) => {
-                    const dx = e.changedTouches[0]!.clientX - touchX.current;
-                    if (Math.abs(dx) > 40) go(taskIndex + (dx < 0 ? 1 : -1));
+            <Button variant="pixel" className="guide-primary" onClick={resetView}>
+              <Flag /> Finish quest
+            </Button>
+          </section>
+        ) : !before ? (
+          <section className="guide-card">
+            <div className="guide-copy">
+              <span className="eyebrow">STEP 1 OF 4</span>
+              <h2>Show us the space</h2>
+              <p>Choose one area you would like to make calmer.</p>
+            </div>
+            <PhotoBay
+              side="before"
+              src=""
+              id={undefined}
+              disabled={saving}
+              saving={saving}
+              onUpload={() => openPhoto("before")}
+              onCamera={() => openPhoto("before", true)}
+            />
+            <PrivacyNote />
+            <Button
+              variant="pixel"
+              className="guide-primary"
+              onClick={() => openPhoto("before")}
+              disabled={saving}
+            >
+              <Upload /> {saving ? "Saving photo…" : "Choose before photo"}
+            </Button>
+          </section>
+        ) : !mission ? (
+          <section className="guide-card">
+            <div className="guide-copy">
+              <span className="eyebrow">STEP 1 OF 4</span>
+              <h2>Ready for inspection</h2>
+              <p>Clutterbug will spot a few practical actions for this exact space.</p>
+            </div>
+            <PhotoBay
+              side="before"
+              src={before}
+              id={undefined}
+              disabled={false}
+              saving={saving}
+              onUpload={() => openPhoto("before")}
+              onCamera={() => openPhoto("before", true)}
+            />
+            <Button variant="pixel" className="guide-primary" onClick={() => void analyse()}>
+              <Flag /> Analyse space
+            </Button>
+          </section>
+        ) : stage === "briefing" ? (
+          <section className="guide-card">
+            <div className="guide-copy">
+              <span className="eyebrow">STEP 2 OF 4</span>
+              <h2>Your quest is ready</h2>
+              <p>{mission.motivational_message}</p>
+            </div>
+            <div className="guide-mission-stats" aria-label="Mission summary">
+              <span>{durationLabel(mission.estimated_duration)}</span>
+              <span>{mission.difficulty_rating}/5 difficulty</span>
+              <span>{mission.total_xp} XP</span>
+            </div>
+            <ol className="guide-briefing-list">
+              {objectives.map((item) => (
+                <li key={item.id}>{item.description}</li>
+              ))}
+            </ol>
+            <Button variant="pixel" className="guide-primary" onClick={startMission}>
+              <Clock /> Start timer
+            </Button>
+          </section>
+        ) : stage === "active" && objective && draft ? (
+          <section className="guide-card guide-active">
+            <div className={`guide-timer${left < 0 ? " overtime" : ""}`}>
+              <span>{left < 0 ? "BONUS TIME" : "TIME LEFT"}</span>
+              <strong role="timer">{time}</strong>
+              <small>
+                {draft.checked.length}/{objectives.length} steps done
+              </small>
+            </div>
+            <div className="guide-task">
+              <span className="eyebrow">
+                STEP {taskIndex + 1} OF {objectives.length}
+              </span>
+              <label className={draft.checked.includes(objective.id) ? "done" : ""}>
+                <input
+                  type="checkbox"
+                  checked={draft.checked.includes(objective.id)}
+                  onChange={(event) => {
+                    saveDraft({
+                      ...draft,
+                      checked: event.target.checked
+                        ? [...draft.checked, objective.id]
+                        : draft.checked.filter((id) => id !== objective.id),
+                    });
+                    if (event.target.checked && taskIndex < objectives.length - 1)
+                      setSlide(taskIndex + 1);
                   }}
+                />
+                <span>{objective.description}</span>
+              </label>
+              <strong>+{objective.xp_reward} XP</strong>
+            </div>
+            <div className="guide-task-tabs" aria-label="Choose a mission step">
+              {objectives.map((item, index) => (
+                <button
+                  key={item.id}
+                  className={`${index === taskIndex ? "active " : ""}${draft.checked.includes(item.id) ? "done" : ""}`}
+                  aria-label={`Show step ${index + 1}`}
+                  aria-current={index === taskIndex ? "step" : undefined}
+                  onClick={() => setSlide(index)}
                 >
-                  <div className="console-task-meta">
-                    <span>
-                      Task {taskIndex + 1} of {objectives.length}
-                    </span>
-                    <span>Swipe or tap the arrows</span>
-                  </div>
-                  <div className="console-task-body">
-                    <button
-                      className="console-task-arrow"
-                      aria-label="Previous task"
-                      onClick={() => go(taskIndex - 1)}
-                    >
-                      <ArrowLeft />
-                    </button>
-                    <label
-                      className={`console-objective${draft.checked.includes(objective.id) ? " done" : ""}`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={draft.checked.includes(objective.id)}
-                        disabled={!active}
-                        onChange={(e) => {
-                          saveDraft({
-                            ...draft,
-                            checked: e.target.checked
-                              ? [...draft.checked, objective.id]
-                              : draft.checked.filter((id) => id !== objective.id),
-                          });
-                          if (e.target.checked && taskIndex < objectives.length - 1)
-                            go(taskIndex + 1);
-                        }}
-                      />
-                      <p>{objective.description}</p>
-                      <span className="reward">+{objective.xp_reward} XP</span>
-                    </label>
-                    <button
-                      className="console-task-arrow"
-                      aria-label="Next task"
-                      onClick={() => go(taskIndex + 1)}
-                    >
-                      <ArrowRight />
-                    </button>
-                  </div>
-                  <div className="console-dots">
-                    {objectives.map((item, index) => (
-                      <button
-                        key={item.id}
-                        aria-label={`Go to task ${index + 1}`}
-                        className={`task-dot${index === taskIndex ? " active" : ""}${draft.checked.includes(item.id) ? " done" : ""}`}
-                        onClick={() => go(index)}
-                      />
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <div className="console-empty">
-                  <BugSprite />
-                  <div>
-                    <h2>Your tasks appear here.</h2>
-                    <p>Add a before photo, then analyse your space to reveal your quest.</p>
-                    <PrivacyNote />
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-        </section>
+                  {draft.checked.includes(item.id) ? <CheckCircle2 /> : index + 1}
+                </button>
+              ))}
+            </div>
+            <Button variant="pixel" className="guide-primary" onClick={finishTidying}>
+              <Camera /> Finish tidying
+            </Button>
+            <p className="guide-presenter-note">
+              Ready early? This takes you straight to the after photo.
+            </p>
+          </section>
+        ) : (
+          <section className="guide-card">
+            <div className="guide-copy">
+              <span className="eyebrow">STEP 4 OF 4</span>
+              <h2>{after ? "One last inspection" : "Capture the result"}</h2>
+              <p>
+                {after
+                  ? "Compare your transformation and collect your score."
+                  : "Take a photo from roughly the same angle as your before photo."}
+              </p>
+            </div>
+            <PhotoBay
+              side="after"
+              src={after}
+              id={undefined}
+              disabled={saving}
+              saving={saving}
+              onUpload={() => openPhoto("after")}
+              onCamera={() => openPhoto("after", true)}
+            />
+            <Button
+              variant="pixel"
+              className="guide-primary"
+              onClick={() => (after ? void inspect() : openPhoto("after"))}
+              disabled={saving}
+            >
+              {after ? <CheckCircle2 /> : <Upload />}
+              {after ? "Score transformation" : saving ? "Saving photo…" : "Choose after photo"}
+            </Button>
+          </section>
+        )}
 
         {error && (
-          <div className="console-error">
+          <div ref={errorRegion} className="guide-error" role="alert" tabIndex={-1}>
             <ErrorBox message={error} />
           </div>
         )}
-
-        <div className="console-dock">
-          <Button variant="pixel" onClick={primaryAction} disabled={saving || !!loading}>
-            {result || (mission && active && after) ? (
-              <CheckCircle2 />
-            ) : before && !mission ? (
-              <Flag />
-            ) : (
-              <Upload />
-            )}
-            {dockLabel}
-            {!loading && <ArrowRight />}
-          </Button>
-        </div>
-      </div>
+      </main>
 
       <Dialog open={discard} onOpenChange={setDiscard}>
         <DialogContent className="retro-dialog">
@@ -481,6 +485,15 @@ function Missions() {
       </Dialog>
     </>
   );
+}
+
+function stepLabel(stage: Draft["stage"], loading: "generate" | "evaluate" | null) {
+  if (loading === "generate") return "ANALYSING YOUR SPACE";
+  if (loading === "evaluate") return "INSPECTING YOUR RESULT";
+  if (stage === "briefing") return "QUEST BRIEFING";
+  if (stage === "active") return "QUEST IN PROGRESS";
+  if (stage === "after") return "FINAL INSPECTION";
+  return "BEFORE PHOTO";
 }
 
 function PhotoBay({
@@ -543,14 +556,14 @@ function ResultPhoto({ id, side }: { id: string; side: "before" | "after" }) {
   );
 }
 
-function durationLabel(d: string | number): string {
-  return typeof d === "number" ? `${d} min` : d;
+function durationLabel(duration: string | number): string {
+  return typeof duration === "number" ? `${duration} min` : duration;
 }
 
-function durationSeconds(d: string | number): number {
-  if (typeof d === "number") return Math.max(60, Math.round(d * 60));
-  const n = d.match(/\d+(\.\d+)?/g)?.map(Number) ?? [];
-  if (!n.length) return 15 * 60;
-  const m = Math.max(...n) * (/hour|hr/i.test(d) ? 60 : 1);
-  return Math.max(60, Math.round(m * 60));
+function durationSeconds(duration: string | number): number {
+  if (typeof duration === "number") return Math.max(60, Math.round(duration * 60));
+  const values = duration.match(/\d+(\.\d+)?/g)?.map(Number) ?? [];
+  if (!values.length) return 15 * 60;
+  const minutes = Math.max(...values) * (/hour|hr/i.test(duration) ? 60 : 1);
+  return Math.max(60, Math.round(minutes * 60));
 }

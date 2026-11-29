@@ -73,9 +73,10 @@ formatting over generated files merely to silence the check.
 
 ## Render target
 
-The demo requires a Render deployment created from scratch from the GitHub `main` branch. Before
-creating the service, confirm the production server entry and Render-compatible start command from
-a local production build; do not assume Vite's development server is suitable for deployment.
+The demo requires a Render deployment created from scratch from the GitHub `main` branch. The user
+will create and configure the service manually in the Render dashboard. Before they do, confirm the
+production server entry and Render-compatible start command from a local production build; do not
+assume Vite's development server is suitable for deployment.
 
 The deployment milestone must establish and record:
 

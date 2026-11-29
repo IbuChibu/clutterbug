@@ -69,23 +69,36 @@ Verification evidence:
 Goal: replace the all-in-one console with a mobile-first sequence that makes the live demonstration
 self-explanatory.
 
-- [ ] Define explicit states for intro, before upload, analysis, recommendations, timer, after
+- [x] Define explicit states for intro, before upload, analysis, recommendations, timer, after
       upload, inspection, and reward.
-- [ ] Show only the current photograph, concise instruction, and one dominant primary action.
-- [ ] Retain the retro palette, sprites, typography, borders, dialogue, and celebrations.
-- [ ] Keep secondary actions quiet but accessible, including retry and abandon.
-- [ ] Add a discreet presenter finish control that advances from the timer without waiting and
+- [x] Show only the current photograph, concise instruction, and one dominant primary action.
+- [x] Retain the retro palette, sprites, typography, borders, dialogue, and celebrations.
+- [x] Keep secondary actions quiet but accessible, including retry and abandon.
+- [x] Add a discreet presenter finish control that advances from the timer without waiting and
       records elapsed time honestly.
-- [ ] Preserve draft recovery across refreshes and recoverable Gemini failures.
-- [ ] Verify keyboard focus, labels, loading announcements, error focus, reduced motion, and colour
+- [x] Preserve draft recovery across refreshes and recoverable Gemini failures.
+- [x] Verify keyboard focus, labels, loading announcements, error focus, reduced motion, and colour
       contrast.
-- [ ] Verify the journey around 390 × 844 pixels and at a normal laptop width.
+- [x] Verify the journey around 390 × 844 pixels and at a normal laptop width.
 
 Exit criteria:
 
 - A first-time viewer can move from Home to reward without verbal UI instructions.
 - Each state has one visually obvious next action.
 - Refresh, retry, or presenter finish cannot duplicate a completed mission.
+
+Verification evidence:
+
+- The supplied before and after photographs completed the guided journey in the browser through a
+  real Gemini analysis and evaluation.
+- The presenter finish control moved immediately from the live timer to the after-photo step and
+  retained the elapsed duration.
+- The 390 × 844 preview showed each primary action without horizontal overflow; the shared header
+  and navigation breakpoint was also corrected for this width.
+- Loading and error regions announce their state, controls have accessible names, errors receive
+  focus, and the existing reduced-motion rules remain active.
+- The completed journey produced a validated 93% improvement, five-star result, Bug Dex link, and
+  Tidy Album link.
 
 ## Milestone D3 — Seeded demo history and exact-photo recovery
 
@@ -112,10 +125,10 @@ Exit criteria:
 
 Goal: deliver a stable independent URL and rehearse the exact presentation path.
 
-- [ ] Create a Render service from `IbuChibu/clutterbug` on `main`.
-- [ ] Establish the correct build and production start commands for the TanStack/Nitro server.
-- [ ] Configure runtime and health check settings.
-- [ ] Add `GEMINI_API_KEY` and `GEMINI_MODEL` as private Render environment variables.
+- [ ] Prepare and verify the exact Render build, start, runtime, and health-check settings locally.
+- [ ] Give the user a short manual deployment checklist for `IbuChibu/clutterbug` on `main`.
+- [ ] User: create the Render service and configure its settings in the Render dashboard.
+- [ ] User: add `GEMINI_API_KEY` and `GEMINI_MODEL` as private Render environment variables.
 - [ ] Confirm that server functions, multipart image uploads, and Gemini network calls work in the
       deployed runtime.
 - [ ] Run the complete automated suite and production build.
@@ -129,6 +142,10 @@ Exit criteria:
 - The Render URL completes the full demo path twice consecutively.
 - The fixed pair works live and through the honest recovery path.
 - The presentation can proceed without DevTools, terminal access, or editing environment variables.
+
+The user will perform all Render dashboard actions. Repository work for this milestone is limited
+to preparing a deployable build, documenting the exact settings, and helping verify the resulting
+URL without handling or exposing the user's Gemini key.
 
 ## Milestone P1 — Post-demo state hardening
 
