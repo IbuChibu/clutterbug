@@ -23,7 +23,7 @@ progress earns XP, stars, and deterministic Bug Dex discoveries. The result is s
 before-and-after story in the Tidy Album.
 
 The experience is deliberately gentle and game-like: one decision at a time, no shame for partial
-progress, and no reward unless the photographs provide enough evidence.
+progress, and plenty of celebration for making a space feel better.
 
 ## The player journey
 
@@ -32,21 +32,18 @@ progress, and no reward unless the photographs provide enough evidence.
 3. Let Gemini identify the space and generate a few visible, achievable objectives.
 4. Follow one task at a time while the mission timer runs.
 5. Take or upload an after photograph.
-6. Verify that it is the same space and measure the visible improvement.
-7. Earn validated XP and stars, discover new bugs, and save the transformation to the album.
+6. Let Clutterbug compare the transformation and score the visible improvement.
+7. Earn XP and stars, discover new bugs, and save the transformation to the album.
 
 ## Features
 
 - **Guided photo missions** with camera and file-upload options.
-- **Gemini-powered image understanding** through server-only calls and structured responses.
-- **Evidence-based scoring** that rejects different spaces, unverifiable results, and unchanged
-  photographs.
-- **Deterministic progression** for XP, levels, stars, and all 20 Bug Dex unlock rules.
-- **Local-first saves** using `localStorage` for game state and IndexedDB for photographs.
-- **Tidy Album comparisons** with accessible before-and-after controls for touch and desktop.
+- **Gemini-powered recommendations** based on the space in front of you.
+- **One-task-at-a-time guidance** with a simple mission timer.
+- **XP, levels, stars, and 20 collectible bug companions.**
+- **A Tidy Album** for revisiting before-and-after transformations.
+- **Local progress** that stays with the current browser.
 - **Seeded starter stories** so a new browser immediately has an inhabited collection to explore.
-- **Honest demo recovery** that can reuse a previously validated report only when the uploaded
-  image bytes exactly match the rehearsed photographs.
 - **Responsive retro interface** designed around a narrow mobile viewport while remaining usable
   on a laptop.
 
@@ -77,37 +74,20 @@ progress, and no reward unless the photographs provide enough evidence.
 
 ## How it works
 
-```text
-Browser
-├── React and TanStack Router interface
-├── GameProvider
-│   └── localStorage: player, mission, XP and collection metadata
-├── IndexedDB
-│   └── before and after photograph blobs
-└── Same-origin TanStack server functions
-    └── Gemini Developer API
-        └── structured mission and evaluation responses
-```
+The first photograph gives Gemini enough context to recognise the type of space and suggest a small
+set of achievable tasks. The after photograph is compared with the original to create a score and
+mission result. Clutterbug then turns that result into XP, stars, and new Bug Dex discoveries.
 
-The AI is responsible for understanding photographs and describing visible evidence. It does not
-control the game economy. Zod schemas validate every model response, server code bounds the earned
-XP, and deterministic functions calculate levels and bug discoveries.
-
-Accepted photographs are JPEG, PNG, or WebP files up to 6 MB. The server checks the actual file
-signature before sending an image to Gemini.
+Progress and photographs are saved in the browser, so a player can refresh the page and continue
+their current mission.
 
 ## Privacy and storage
 
-Clutterbug currently has no accounts or cloud save.
+Clutterbug currently has no accounts or cloud save. Progress and original photographs are kept in
+the current browser. Photographs are sent to Google Gemini when the user asks Clutterbug to analyse
+or compare them. Using another browser or device starts a separate game.
 
-- Game metadata stays in the browser's `localStorage`.
-- Original photographs stay in IndexedDB on that device.
-- Photographs are sent to Google Gemini only when the user requests analysis or evaluation.
-- API credentials remain in server runtime configuration and never enter the browser bundle.
-- Clearing Clutterbug data removes its game save and photo store without wiping unrelated browser
-  storage.
-
-Because progress is local, using another browser or device starts a separate game.
+More detail is available in the [architecture document](docs/ARCHITECTURE.md).
 
 ## Run locally
 
@@ -129,11 +109,8 @@ Create an ignored `.env.local` file:
 
 ```env
 GEMINI_API_KEY=your-gemini-api-key
-# Optional: this is the current default
 GEMINI_MODEL=gemini-3.5-flash-lite
 ```
-
-Never prefix the key with `VITE_`; Vite exposes those variables to browser code.
 
 Start the development server:
 
@@ -158,20 +135,9 @@ The repository also supports the equivalent `bun run ...` commands. Use `bun run
 
 ## Deployment
 
-The public demo runs as a Node web service on Render from the GitHub `main` branch.
-
-```text
-Build command: npm ci && npm run build
-Start command: npm start
-Health check:  /
-```
-
-Render must provide `GEMINI_API_KEY`, `GEMINI_MODEL`, `HOST=0.0.0.0`, and the documented Node
-version as private environment configuration. Do not commit secrets or add a custom `PORT`; Render
-provides the port at runtime.
-
-See [Development and deployment](docs/DEVELOPMENT.md) for the complete configuration and rehearsal
-checklist.
+The public demo runs on Render from the GitHub `main` branch. See
+[Development and deployment](docs/DEVELOPMENT.md) for the build command, environment variables,
+and deployment checklist.
 
 ## Technology
 
@@ -191,9 +157,8 @@ Clutterbug began as a Lovable project and is now maintained independently in
 changes do not sync back to the Lovable editor.
 
 The demonstration journey, Gemini provider, seeded collection, mobile interface, and Render
-deployment are working. The next phase is broader public-release hardening: versioned save
-migrations, privacy documentation, safer diagnostics, visual regression coverage, and decisions
-about which demo-only features should remain.
+deployment are working. The next phase includes stronger save migration, broader visual testing,
+and decisions about which demo-only features should remain in a public release.
 
 ## Documentation
 
