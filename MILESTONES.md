@@ -7,7 +7,7 @@ already completed; this file describes the next release milestones.
 
 Goal: establish a reproducible, reviewable starting point before changing product behaviour.
 
-- [ ] Publish the current project to the `main` branch.
+- [x] Publish the current project to the `main` branch.
 - [ ] Confirm a clean install, test, lint, and production build from the committed lockfile.
 - [ ] Document local development, environment variables, and the hosted-only limitation of the
       current Lovable AI Gateway integration.
