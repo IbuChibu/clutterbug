@@ -56,6 +56,12 @@ export function GameShell({ children }: { children: ReactNode }) {
     setWelcome(localStorage.getItem(WELCOME_KEY) === "seen" ? "hidden" : "show");
   }, [location.pathname, ready]);
 
+  if (location.pathname === "/" && welcome === "checking") {
+    return (
+      <main className="welcome-screen welcome-screen-checking" aria-label="Opening Clutterbug" />
+    );
+  }
+
   if (ready && welcome === "show") {
     return (
       <WelcomeScreen

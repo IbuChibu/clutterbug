@@ -143,6 +143,10 @@
   content: "";
   animation: welcome-rise 700ms 150ms both cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+.welcome-screen-checking::after {
+  visibility: hidden;
+  animation: none;
+}
 .welcome-bug {
   width: clamp(112px, 30vw, 156px);
   margin-bottom: 22px;
