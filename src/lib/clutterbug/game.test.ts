@@ -1,0 +1,243 @@
+import { describe, expect, it } from "vitest";
+import {
+  BUGS,
+  LEVEL_THRESHOLDS,
+  FRESH_GAME,
+  addCompleted,
+  discoveredBugs,
+  levelProgress,
+  stats,
+  unlockProgress,
+  type CompletedMission,
+} from "./game";
+import { validateEvaluation } from "./schemas";
+function record(overrides: Partial<CompletedMission> = {}): CompletedMission {
+  return {
+    id: "first",
+    mission: {
+      mission_name: "A tidy test",
+      space_type: "workspace",
+      mission_category: "surface",
+      mission_tags: ["paperwork"],
+      clutter_score: 80,
+      difficulty_rating: 1,
+      objectives: [{ id: "a", description: "Organise papers", xp_reward: 100 }],
+      total_xp: 100,
+      estimated_duration: "5 minutes",
+      motivational_message: "Small steps count",
+    },
+    evaluation: {
+      same_space: true,
+      space_verification_notes: "Matching landmarks",
+      original_clutter_score: 80,
+      new_clutter_score: 40,
+      percentage_improvement: 50,
+      star_rating: 3,
+      objectives_evaluation: [
+        { id: "a", status: "completed", xp_awarded: 100, max_xp: 100, notes: "Papers organised" },
+      ],
+      total_xp_earned: 100,
+      max_possible_xp: 100,
+      verified_mission_tags: [],
+      victory_message: "Well done",
+    },
+    completedAt: "2026-11-29T12:00:00",
+    elapsedSeconds: 301,
+    bugs: [],
+    ...overrides,
+  };
+}
+function changed(
+  options: {
+    space?: string;
+    tags?: string[];
+    difficulty?: number;
+    improvement?: number;
+    xp?: number;
+    elapsed?: number;
+    date?: string;
+  } = {},
+) {
+  const r = record();
+  return {
+    ...r,
+    mission: {
+      ...r.mission,
+      space_type: options.space ?? "other",
+      difficulty_rating: options.difficulty ?? 1,
+    },
+    evaluation: {
+      ...r.evaluation,
+      verified_mission_tags: options.tags ?? [],
+      percentage_improvement: options.improvement ?? 50,
+      total_xp_earned: options.xp ?? 50,
+    },
+    elapsedSeconds: options.elapsed ?? 301,
+    completedAt: options.date ?? r.completedAt,
+  };
+}
+const count = (n: number) => Array.from({ length: n }, (_, i) => ({ ...changed(), id: String(i) }));
+describe("Fresh game and levels", () => {
+  it("starts with level 1, zero XP, zero missions and zero discoveries", () => {
+    expect(stats(FRESH_GAME.missions)).toMatchObject({ xp: 0, level: 1, count: 0 });
+    expect(discoveredBugs([])).toHaveLength(0);
+  });
+  it.each(LEVEL_THRESHOLDS.map((xp, i) => [i + 1, xp]))(
+    "level %i begins at exactly %i XP",
+    (level, xp) => {
+      expect(levelProgress(xp ?? 0).level).toBe(level);
+      if (xp && xp > 0) expect(levelProgress(xp - 1).level).toBe((level ?? 1) - 1);
+    },
+  );
+  it("contains exactly 20 numbered unique bugs", () => {
+    expect(BUGS.map((b) => b.id)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+    expect(new Set(BUGS.map((b) => b.name)).size).toBe(20);
+  });
+});
+describe("Deterministic bug discoveries", () => {
+  it("001 requires a first completed mission", () => {
+    expect(unlockProgress(1, [])).toBe(0);
+    expect(unlockProgress(1, [record()])).toBe(1);
+  });
+  it("002 requires a workspace mission", () => {
+    expect(unlockProgress(2, [changed()])).toBe(0);
+    expect(unlockProgress(2, [changed({ space: "workspace" })])).toBe(1);
+  });
+  it.each([
+    [3, "paperwork"],
+    [4, "clothing"],
+    [6, "shelf"],
+    [9, "cables"],
+    [11, "drawer"],
+  ] as const)("%i requires verified %s organisation", (id, tag) => {
+    expect(unlockProgress(id, [record()])).toBe(0);
+    expect(unlockProgress(id, [changed({ tags: [tag] })])).toBe(1);
+  });
+  it("005 requires a kitchen or dining mission", () => {
+    expect(unlockProgress(5, [changed()])).toBe(0);
+    expect(unlockProgress(5, [changed({ space: "kitchen" })])).toBe(1);
+    expect(unlockProgress(5, [changed({ space: "dining" })])).toBe(1);
+  });
+  it("007 requires three completed missions", () => {
+    expect(discoveredBugs(count(2)).some((b) => b.id === 7)).toBe(false);
+    expect(discoveredBugs(count(3)).some((b) => b.id === 7)).toBe(true);
+  });
+  it("008 requires at most five minutes", () => {
+    expect(unlockProgress(8, [changed({ elapsed: 301 })])).toBe(0);
+    expect(unlockProgress(8, [changed({ elapsed: 300 })])).toBe(1);
+  });
+  it("010 requires a bedroom mission", () => {
+    expect(unlockProgress(10, [changed()])).toBe(0);
+    expect(unlockProgress(10, [changed({ space: "bedroom" })])).toBe(1);
+  });
+  it("012 requires at least 80% reduction", () => {
+    expect(discoveredBugs([changed({ improvement: 79 })]).some((b) => b.id === 12)).toBe(false);
+    expect(discoveredBugs([changed({ improvement: 80 })]).some((b) => b.id === 12)).toBe(true);
+  });
+  it("013 requires an evening completion, not midday", () => {
+    expect(unlockProgress(13, [changed({ date: "2026-11-29T12:00:00" })])).toBe(0);
+    expect(unlockProgress(13, [changed({ date: "2026-11-29T19:00:00" })])).toBe(1);
+  });
+  it("014 requires difficulty four", () => {
+    expect(unlockProgress(14, [changed({ difficulty: 3 })])).toBe(0);
+    expect(unlockProgress(14, [changed({ difficulty: 4 })])).toBe(1);
+  });
+  it("015 requires all available XP", () => {
+    expect(unlockProgress(15, [changed({ xp: 99 })])).toBe(0);
+    expect(unlockProgress(15, [changed({ xp: 100 })])).toBe(1);
+  });
+  it("016 requires five different spaces", () => {
+    const ms = ["workspace", "bedroom", "kitchen", "living_room", "bathroom"].map((space, i) => ({
+      ...changed({ space }),
+      id: String(i),
+    }));
+    expect(discoveredBugs(ms.slice(0, 4)).some((b) => b.id === 16)).toBe(false);
+    expect(discoveredBugs(ms).some((b) => b.id === 16)).toBe(true);
+  });
+  it("017 requires difficulty five", () => {
+    expect(unlockProgress(17, [changed({ difficulty: 4 })])).toBe(0);
+    expect(unlockProgress(17, [changed({ difficulty: 5 })])).toBe(1);
+  });
+  it("018 requires 20 missions", () => {
+    expect(discoveredBugs(count(19)).some((b) => b.id === 18)).toBe(false);
+    expect(discoveredBugs(count(20)).some((b) => b.id === 18)).toBe(true);
+  });
+  it("019 requires 10,000 lifetime XP", () => {
+    expect(discoveredBugs([changed({ xp: 9999 })]).some((b) => b.id === 19)).toBe(false);
+    expect(discoveredBugs([changed({ xp: 10000 })]).some((b) => b.id === 19)).toBe(true);
+  });
+  it("020 requires all other 19 bugs", () => {
+    const ms = count(20);
+    const first = ms[0];
+    if (!first) throw new Error();
+    ms[0] = changed({
+      space: "workspace",
+      tags: ["paperwork", "clothing", "shelf", "cables", "drawer"],
+      difficulty: 4,
+      improvement: 80,
+      xp: 100,
+      elapsed: 300,
+      date: "2026-11-29T19:00:00",
+    });
+    ms[1] = changed({ space: "bedroom", difficulty: 5, xp: 10000 });
+    ms[2] = changed({ space: "kitchen" });
+    ms[3] = changed({ space: "living_room" });
+    ms[4] = changed({ space: "bathroom" });
+    expect(unlockProgress(20, ms)).toBe(19);
+    expect(discoveredBugs(ms)).toHaveLength(20);
+    ms[0] = { ...first, id: "first" };
+    expect(discoveredBugs(ms).some((b) => b.id === 20)).toBe(false);
+  });
+});
+describe("Verified, once-only mission awards", () => {
+  it("does not accept unchanged photographs as a completed mission", () => {
+    const r = record();
+    r.evaluation.percentage_improvement = 0;
+    r.evaluation.new_clutter_score = 80;
+    expect(() => validateEvaluation(r.mission, r.evaluation)).toThrow("No XP or bugs");
+  });
+  it("does not award XP or discoveries if the space is unverified", () => {
+    const r = record();
+    r.evaluation.same_space = false;
+    expect(addCompleted(FRESH_GAME, r)).toEqual(FRESH_GAME);
+    expect(stats([r]).xp).toBe(0);
+    expect(discoveredBugs([r])).toHaveLength(0);
+    expect(() => validateEvaluation(r.mission, r.evaluation)).toThrow();
+  });
+  it("awards a mission once even if submitted again", () => {
+    const once = addCompleted(FRESH_GAME, record());
+    const twice = addCompleted(once, record());
+    expect(twice.missions).toHaveLength(1);
+    expect(stats(twice.missions).xp).toBe(100);
+  });
+  it("allows multiple bugs to be discovered in one mission", () => {
+    expect(addCompleted(FRESH_GAME, record()).missions[0]?.bugs).toEqual([1, 2, 15]);
+  });
+  it("rewards verified partial improvement without needing perfect completion", () => {
+    const r = record();
+    r.evaluation.objectives_evaluation = [
+      {
+        id: "a",
+        status: "partially_completed",
+        xp_awarded: 40,
+        max_xp: 100,
+        notes: "Some papers organised",
+      },
+    ];
+    r.evaluation.total_xp_earned = 40;
+    expect(validateEvaluation(r.mission, r.evaluation).total_xp_earned).toBe(40);
+  });
+  it("cannot award XP for an unverifiable objective", () => {
+    const r = record();
+    r.evaluation.objectives_evaluation[0] &&
+      (r.evaluation.objectives_evaluation[0].status = "unverifiable");
+    expect(() => validateEvaluation(r.mission, r.evaluation)).toThrow();
+  });
+  it("rejects rewards that exceed the original objective budget", () => {
+    const r = record();
+    r.evaluation.total_xp_earned = 101;
+    const o = r.evaluation.objectives_evaluation[0];
+    if (o) o.xp_awarded = 101;
+    expect(() => validateEvaluation(r.mission, r.evaluation)).toThrow();
+  });
+});
