@@ -35,6 +35,10 @@ through bounded server functions; deterministic code validates rewards and unloc
   </tr>
 </table>
 
+### Desktop Bug Dex
+
+<img src="docs/images/readme-desktop-bug-dex.jpg" alt="The Clutterbug Bug Dex on desktop" />
+
 ## Documentation
 
 - [Product definition](docs/PRODUCT.md)
