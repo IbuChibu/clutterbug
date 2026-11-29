@@ -107,6 +107,177 @@
   margin: auto;
   padding: 0 38px;
 }
+.welcome-screen {
+  position: relative;
+  display: grid;
+  min-height: 100dvh;
+  overflow: hidden;
+  place-content: center;
+  justify-items: center;
+  padding: 36px 24px;
+  text-align: center;
+  background:
+    linear-gradient(color-mix(in oklch, var(--border) 24%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in oklch, var(--border) 24%, transparent) 1px,
+      transparent 1px
+    ),
+    radial-gradient(circle at 50% 36%, var(--card) 0 20%, transparent 54%), var(--background);
+  background-size:
+    24px 24px,
+    24px 24px,
+    auto,
+    auto;
+  isolation: isolate;
+}
+.welcome-screen::after {
+  position: absolute;
+  z-index: -1;
+  bottom: -78px;
+  width: min(620px, 130vw);
+  height: 190px;
+  border: 3px solid var(--ink);
+  border-radius: 50% 50% 0 0;
+  background: var(--hill);
+  content: "";
+  animation: welcome-rise 700ms 150ms both cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.welcome-bug {
+  width: clamp(112px, 30vw, 156px);
+  margin-bottom: 22px;
+  filter: drop-shadow(6px 7px 0 color-mix(in oklch, var(--border) 70%, transparent));
+  animation: welcome-bug 1100ms 100ms both cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: 50% 90%;
+}
+.welcome-bug .bug-sprite {
+  width: 100%;
+  height: auto;
+}
+.welcome-stars {
+  position: absolute;
+  top: max(48px, 8vh);
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  color: var(--ochre);
+  font-family: var(--font-pixel);
+  font-size: clamp(22px, 5vw, 34px);
+  animation: welcome-sparkle 900ms 350ms both ease-out;
+}
+.welcome-stars span:nth-child(2) {
+  color: var(--rose);
+  font-size: 1.5em;
+}
+.welcome-lockup {
+  animation: welcome-copy 600ms 450ms both ease-out;
+}
+.welcome-lockup h1 {
+  margin: 0;
+  color: var(--primary);
+  font-size: clamp(48px, 14vw, 76px);
+  font-weight: 700;
+  line-height: 0.9;
+}
+.welcome-lockup h1 span {
+  color: var(--ochre);
+}
+.welcome-lockup p {
+  margin: 12px 0 0;
+  font-family: var(--font-pixel);
+  font-size: clamp(18px, 5vw, 24px);
+}
+.welcome-intro {
+  max-width: 390px;
+  margin: 24px 0 28px;
+  font-size: 17px;
+  line-height: 1.55;
+  animation: welcome-copy 550ms 650ms both ease-out;
+}
+.welcome-enter {
+  min-width: min(300px, 84vw);
+  min-height: 54px;
+  font-size: 20px;
+  animation: welcome-button 500ms 850ms both cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.welcome-hint {
+  margin-top: 24px;
+  color: var(--muted-foreground);
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  animation: welcome-copy 450ms 1000ms both ease-out;
+}
+@keyframes welcome-bug {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.76) rotate(-5deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1.04) rotate(3deg);
+  }
+  78% {
+    transform: translateY(2px) scale(0.98) rotate(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes welcome-copy {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes welcome-button {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes welcome-rise {
+  from {
+    transform: translateY(80px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes welcome-sparkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-12deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.1) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-screen::after,
+  .welcome-bug,
+  .welcome-stars,
+  .welcome-lockup,
+  .welcome-intro,
+  .welcome-enter,
+  .welcome-hint {
+    animation: none;
+  }
+}
 .brand-header {
   height: 102px;
   display: flex;

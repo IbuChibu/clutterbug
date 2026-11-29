@@ -13,6 +13,7 @@ const tabs = [
   { to: "/bug-dex", label: "Bug Dex", icon: 2 },
   { to: "/tidy-album", label: "Tidy Album", icon: 3 },
 ] as const;
+const WELCOME_KEY = "clutterbug-welcome-v1";
 function NavIcon({ type }: { type: number }) {
   const paths = [
     "M2 9h3V6h3V3h4v3h3v3h3v9h-6v-6H8v6H2Z",
@@ -41,10 +42,31 @@ export function GameShell({ children }: { children: ReactNode }) {
   const [clearingDialog, setClearingDialog] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [clearError, setClearError] = useState("");
+  const [welcome, setWelcome] = useState<"checking" | "show" | "hidden">("checking");
   const s = stats(state.missions);
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0 });
   }, [location.pathname]);
+  useEffect(() => {
+    if (!ready) return;
+    if (location.pathname !== "/") {
+      setWelcome("hidden");
+      return;
+    }
+    setWelcome(localStorage.getItem(WELCOME_KEY) === "seen" ? "hidden" : "show");
+  }, [location.pathname, ready]);
+
+  if (ready && welcome === "show") {
+    return (
+      <WelcomeScreen
+        onEnter={() => {
+          localStorage.setItem(WELCOME_KEY, "seen");
+          setWelcome("hidden");
+        }}
+      />
+    );
+  }
+
   return (
     <div className="app-shell">
       <header className="brand-header">
@@ -197,5 +219,33 @@ export function GameShell({ children }: { children: ReactNode }) {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+function WelcomeScreen({ onEnter }: { onEnter: () => void }) {
+  return (
+    <main className="welcome-screen" aria-labelledby="welcome-title">
+      <div className="welcome-stars" aria-hidden="true">
+        <span>✦</span>
+        <span>·</span>
+        <span>✦</span>
+      </div>
+      <div className="welcome-bug" aria-hidden="true">
+        <BugSprite id={1} />
+      </div>
+      <div className="welcome-lockup">
+        <h1 id="welcome-title">
+          clutterbug<span>.</span>
+        </h1>
+        <p>Small spaces. Big victories.</p>
+      </div>
+      <p className="welcome-intro">
+        Turn one overwhelming corner into a small, achievable adventure.
+      </p>
+      <Button variant="pixel" className="welcome-enter" onClick={onEnter}>
+        Enter Clutterbug
+      </Button>
+      <span className="welcome-hint">SNAP · TIDY · SCORE · COLLECT</span>
+    </main>
   );
 }
