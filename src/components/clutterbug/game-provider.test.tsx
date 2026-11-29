@@ -57,4 +57,30 @@ describe("Clear local data", () => {
     expect(localStorage.getItem("clutterbug-save-v1")).toBe(saved);
     expect(game?.state.name).toBe("Keep Player");
   });
+
+  it("adds starter history to an existing empty local profile", async () => {
+    localStorage.setItem(
+      "clutterbug-save-v1",
+      JSON.stringify({ name: "Returning Player", missions: [], draft: null }),
+    );
+    let game: ReturnType<typeof useGame> | undefined;
+    function Probe() {
+      game = useGame();
+      return null;
+    }
+    render(
+      <GameProvider>
+        <Probe />
+      </GameProvider>,
+    );
+
+    await waitFor(() => expect(game?.state.missions).toHaveLength(FRESH_GAME.missions.length));
+    expect(game?.state.name).toBe("Returning Player");
+    expect(game?.state.missions.map((mission) => mission.id)).toEqual(
+      FRESH_GAME.missions.map((mission) => mission.id),
+    );
+    expect(JSON.parse(localStorage.getItem("clutterbug-save-v1") ?? "").missions).toHaveLength(
+      FRESH_GAME.missions.length,
+    );
+  });
 });

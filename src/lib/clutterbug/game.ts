@@ -209,6 +209,13 @@ export const FRESH_GAME: GameState = {
   missions: STARTER_MISSIONS,
   draft: null,
 };
+
+export function addMissingStarterMissions(state: GameState): GameState {
+  const existingIds = new Set(state.missions.map((mission) => mission.id));
+  const missing = STARTER_MISSIONS.filter((mission) => !existingIds.has(mission.id));
+  return missing.length === 0 ? state : { ...state, missions: [...missing, ...state.missions] };
+}
+
 export const LEVEL_THRESHOLDS = [0, 250, 600, 1000, 1500, 2250, 3250, 5000, 7500, 10000] as const;
 export function levelProgress(xp: number) {
   const level = LEVEL_THRESHOLDS.filter((t) => xp >= t).length;

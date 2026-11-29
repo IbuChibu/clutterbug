@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import {
   FRESH_GAME,
+  addMissingStarterMissions,
   addCompleted,
   type GameState,
   type Draft,
@@ -29,7 +30,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (raw) {
         const saved = JSON.parse(raw) as GameState;
         if (typeof saved.name !== "string" || !Array.isArray(saved.missions)) throw new Error();
-        setState(saved);
+        const hydrated = addMissingStarterMissions(saved);
+        setState(hydrated);
+        if (hydrated !== saved) localStorage.setItem(KEY, JSON.stringify(hydrated));
       }
     } catch {
       setStorageError(
