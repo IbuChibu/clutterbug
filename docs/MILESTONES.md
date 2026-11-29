@@ -1,0 +1,168 @@
+# Clutterbug milestones
+
+This is the single roadmap for current and future work. Completed history from the former
+`roadmap.md` is preserved at the end of this document.
+
+## Demo deadline
+
+The immediate target is a live Render-hosted demonstration at 4:30 PM on 29 November 2026. Work is
+ordered by what protects the end-to-end presentation. Nonessential cleanup must not displace
+deployment, rehearsal, or a verified recovery path.
+
+## Milestone D0 — Repository and documentation baseline
+
+Goal: establish one source of truth before changing runtime behaviour.
+
+- [x] Publish the current project to GitHub on `main`.
+- [x] Record the baseline test, lint, and production-build results.
+- [x] Separate product, architecture, development, and milestone documentation.
+- [x] Preserve the Lovable-managed north star and route-scoped instructions.
+- [ ] Update the Lovable-managed AI Gateway rule through Lovable so the approved Gemini migration
+      is no longer blocked by `AGENTS.md`.
+
+Exit criteria:
+
+- Agents can identify current behaviour, target behaviour, and non-negotiable invariants without
+  relying on the external handover.
+- The Gemini provider change is authorized in both project-owned and Lovable-managed instructions.
+
+## Milestone D1 — Full Gemini replacement
+
+Goal: make the same photographic inspection path work locally and on Render using the user's Gemini
+API account.
+
+- [ ] Add the current Google Gen AI server SDK.
+- [ ] Select and pin a Gemini model that supports image understanding and structured JSON within
+      the user's available quota.
+- [ ] Read `GEMINI_API_KEY` and `GEMINI_MODEL` only in server code.
+- [ ] Convert validated image blobs into Gemini inline image parts.
+- [ ] Port mission-generation and before/after-evaluation prompts without weakening safety or
+      same-space checks.
+- [ ] Parse every response with the existing Zod schemas and retain deterministic percentage, XP,
+      level, and bug logic.
+- [ ] Map missing credentials, authentication, quota, safety, timeout, network, and malformed JSON
+      failures to specific user-facing recovery messages.
+- [ ] Add mocked provider tests for successful and failed mission generation and evaluation.
+- [ ] Remove `@lovable.dev/ai-gateway`, generated gateway types, and `LOVABLE_API_KEY` usage only
+      after the Gemini path passes locally.
+- [ ] Update privacy copy to state that photos are stored locally and sent to Google for analysis.
+
+Exit criteria:
+
+- The fixed before and after photographs complete the real Gemini flow locally.
+- No provider key or provider SDK enters the browser bundle.
+- Different-space, unchanged, malformed, or failed inspections award no XP or bugs.
+- The application no longer requires the Lovable AI Gateway at runtime.
+
+## Milestone D2 — Guided mission sequence
+
+Goal: replace the all-in-one console with a mobile-first sequence that makes the live demonstration
+self-explanatory.
+
+- [ ] Define explicit states for intro, before upload, analysis, recommendations, timer, after
+      upload, inspection, and reward.
+- [ ] Show only the current photograph, concise instruction, and one dominant primary action.
+- [ ] Retain the retro palette, sprites, typography, borders, dialogue, and celebrations.
+- [ ] Keep secondary actions quiet but accessible, including retry and abandon.
+- [ ] Add a discreet presenter finish control that advances from the timer without waiting and
+      records elapsed time honestly.
+- [ ] Preserve draft recovery across refreshes and recoverable Gemini failures.
+- [ ] Verify keyboard focus, labels, loading announcements, error focus, reduced motion, and colour
+      contrast.
+- [ ] Verify the journey around 390 × 844 pixels and at a normal laptop width.
+
+Exit criteria:
+
+- A first-time viewer can move from Home to reward without verbal UI instructions.
+- Each state has one visually obvious next action.
+- Refresh, retry, or presenter finish cannot duplicate a completed mission.
+
+## Milestone D3 — Seeded demo history and exact-photo recovery
+
+Goal: ensure Bug Dex and Tidy Album are visually useful while preserving an honest AI fallback.
+
+- [ ] Define a small deterministic starter history for every fresh browser.
+- [ ] Use rights-cleared bundled photographs or explicit placeholders for starter album entries.
+- [ ] Mark seed records in code so they can be removed from a later public release.
+- [ ] Keep today's completed mission as the newest, normal record.
+- [ ] Rehearse the supplied `cluttered desk.jpg` and `clean desk.png` pair through Gemini.
+- [ ] Store only schema-valid reports keyed by cryptographic digests of the exact source bytes.
+- [ ] Attempt Gemini first and offer cached data only after a recoverable failure.
+- [ ] Require exact before image, after image, and mission-contract matches before using cached data.
+- [ ] Label fallback output “Previously analysed result.”
+- [ ] Add tests proving that changed bytes cannot receive the cached report.
+
+Exit criteria:
+
+- A fresh browser has useful but clearly seeded collection content.
+- The supplied desk pair has a rehearsed, validated recovery path.
+- No arbitrary photograph can receive a prepared report.
+
+## Milestone D4 — Render deployment and rehearsal
+
+Goal: deliver a stable independent URL and rehearse the exact presentation path.
+
+- [ ] Create a Render service from `IbuChibu/clutterbug` on `main`.
+- [ ] Establish the correct build and production start commands for the TanStack/Nitro server.
+- [ ] Configure runtime and health check settings.
+- [ ] Add `GEMINI_API_KEY` and `GEMINI_MODEL` as private Render environment variables.
+- [ ] Confirm that server functions, multipart image uploads, and Gemini network calls work in the
+      deployed runtime.
+- [ ] Run the complete automated suite and production build.
+- [ ] Smoke-test the complete guided flow at a mobile-sized Chrome width.
+- [ ] Rehearse both the live Gemini path and exact-photo cached recovery.
+- [ ] Confirm the presenter finish control, Bug Dex, Tidy Album, and local reset.
+- [ ] Freeze nonessential changes and keep at least one clean rehearsal window before 4:30 PM.
+
+Exit criteria:
+
+- The Render URL completes the full demo path twice consecutively.
+- The fixed pair works live and through the honest recovery path.
+- The presentation can proceed without DevTools, terminal access, or editing environment variables.
+
+## Milestone P1 — Post-demo state hardening
+
+Goal: make local saves and cumulative rewards safe for broader use.
+
+- [ ] Add versioned parsing and migration for `clutterbug-save-v1`.
+- [ ] Recompute discovery presentation after mission deletion so remaining album entries cannot show
+      stale awards.
+- [ ] Add tests for corrupted saves, old saves, deletion-driven relocking, and interrupted IndexedDB
+      operations.
+- [ ] Decide whether starter history, cached reports, and presenter controls remain in public builds.
+
+## Milestone P2 — Public release readiness
+
+Goal: turn the demonstration into a privacy-clear and supportable product.
+
+- [ ] Publish a concise privacy explanation covering local storage, Google processing, deletion,
+      and relevant provider retention.
+- [ ] Add privacy-safe server diagnostics without logging images, data URLs, secrets, or sensitive
+      prompt content.
+- [ ] Define supported browsers, image limits, AI limits, and expected failure behaviour.
+- [ ] Add visual regression coverage for representative phone, tablet, desktop, and short viewport
+      sizes.
+- [ ] Remove demo-only behaviour that is not appropriate for real users.
+- [ ] Tag a reproducible release after deployed smoke tests pass.
+
+## Completed history
+
+The following work was completed before this milestone plan was consolidated:
+
+- [x] Built the retro design system, original pixel sprites, and four working tabs.
+- [x] Implemented the photo mission flow and honest AI error states.
+- [x] Implemented local progression, 20 deterministic bug unlocks, and the private photo album.
+- [x] Added concrete game-rule, provider-state, reset, and routing tests.
+- [x] Connected Lovable Cloud AI while keeping game metadata and photographs locally persisted.
+- [x] Replaced the original multi-screen mission flow with a zero-scroll console.
+- [x] Added confirmed local-data clearing without wiping unrelated browser storage.
+- [x] Streamlined Home into a flowing mobile feed.
+
+## Baseline health record
+
+Recorded on 29 November 2026:
+
+- `bun run test`: 42 tests passed across 3 files.
+- `bun run build`: passed with deprecation and bundle-size warnings.
+- `bun run lint`: failed with 185 errors and 9 warnings, primarily because generated AI Gateway and
+  Supabase files are included in formatting checks. One hand-written test lint error also remains.

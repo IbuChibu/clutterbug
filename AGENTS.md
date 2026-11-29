@@ -31,12 +31,35 @@ use the editor.
 
 <!-- LOVABLE:END -->
 
-## Application architecture
+## Project instructions
 
-- Keep game metadata in localStorage and photograph blobs in IndexedDB; this preserves the requested device-local privacy without requiring accounts.
-- Clear local data through the game provider and clear the entire photo store, then reload Home; this removes orphaned photos and resets transient quest views without wiping unrelated browser storage.
-- Keep deterministic levels, reward validation, and bug unlocks in browser-safe game modules with concrete rule tests; AI assesses photos, not game unlocks.
-- Run photographic analysis through bounded same-origin server functions using the AI Gateway SDK; validate input images and structured output, and never fabricate success.
-- Use the root game provider and shell for the four leaf content routes; this preserves a single game state across navigation.
-- Compose Home as a single constrained feed with unframed sections and one reused album card; this keeps phone scrolling cohesive without duplicating photo interactions.
-- Define original pixel sprites as hand-authored pixel grids with semantic CSS palettes; each undiscovered silhouette derives from its actual sprite.
+Read the relevant document before changing behaviour:
+
+- Product intent and demo journey: `docs/PRODUCT.md`
+- Current and target system boundaries: `docs/ARCHITECTURE.md`
+- Local development, secrets, checks, and deployment: `docs/DEVELOPMENT.md`
+- Ordered work and acceptance criteria: `docs/MILESTONES.md`
+- Route-file conventions: `src/routes/README.md`
+
+## Non-negotiable invariants
+
+- Keep game metadata in `localStorage` and photograph blobs in IndexedDB. Do not introduce user
+  accounts, remote game persistence, or remote photo storage without explicit approval.
+- AI may assess photographs and objective completion. Deterministic code must calculate validated
+  XP, levels, and bug unlocks; never fabricate a successful inspection.
+- Keep credentials and model calls in bounded same-origin server code. No API key may enter the
+  browser bundle or be committed to the repository.
+- Validate image type, size, file signature, and every structured model response before changing
+  game state.
+- Clear Clutterbug data through the root game provider, clear the entire photo store, and then
+  return Home without wiping unrelated browser storage.
+- Preserve one root game provider and shell across the four leaf routes.
+- Keep original bug sprites as hand-authored pixel grids with semantic palette classes; silhouettes
+  must derive from the same grids.
+
+## Current migration constraint
+
+The user has approved a planned full Gemini replacement for the demo, documented in
+`docs/MILESTONES.md`. The Lovable-managed block above still requires Lovable's gateway and must be
+updated through Lovable before implementation switches providers. Until that managed rule is
+changed, treat the Gemini work as planned rather than active architecture.
