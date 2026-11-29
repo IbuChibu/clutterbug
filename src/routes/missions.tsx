@@ -385,14 +385,19 @@ function Missions() {
               onCamera={() => openPhoto("before", true)}
             />
             <PrivacyNote />
-            <Button
-              variant="pixel"
-              className="guide-primary"
-              onClick={() => openPhoto("before")}
-              disabled={saving}
-            >
-              <Upload /> {saving ? "Saving photo…" : "Choose before photo"}
-            </Button>
+            <div className="guide-photo-actions">
+              <Button
+                variant="pixel"
+                className="guide-primary"
+                onClick={() => openPhoto("before", true)}
+                disabled={saving}
+              >
+                <Camera /> {saving ? "Saving photo…" : "Take before photo"}
+              </Button>
+              <Button variant="outline" onClick={() => openPhoto("before")} disabled={saving}>
+                <Upload /> Upload photo
+              </Button>
+            </div>
           </section>
         ) : !mission ? (
           <section className="guide-card">
@@ -507,15 +512,30 @@ function Missions() {
               onUpload={() => openPhoto("after")}
               onCamera={() => openPhoto("after", true)}
             />
-            <Button
-              variant="pixel"
-              className="guide-primary"
-              onClick={() => (after ? void inspect() : openPhoto("after"))}
-              disabled={saving}
-            >
-              {after ? <CheckCircle2 /> : <Upload />}
-              {after ? "Score transformation" : saving ? "Saving photo…" : "Choose after photo"}
-            </Button>
+            {after ? (
+              <Button
+                variant="pixel"
+                className="guide-primary"
+                onClick={() => void inspect()}
+                disabled={saving}
+              >
+                <CheckCircle2 /> Score transformation
+              </Button>
+            ) : (
+              <div className="guide-photo-actions">
+                <Button
+                  variant="pixel"
+                  className="guide-primary"
+                  onClick={() => openPhoto("after", true)}
+                  disabled={saving}
+                >
+                  <Camera /> {saving ? "Saving photo…" : "Take after photo"}
+                </Button>
+                <Button variant="outline" onClick={() => openPhoto("after")} disabled={saving}>
+                  <Upload /> Upload photo
+                </Button>
+              </div>
+            )}
           </section>
         )}
 

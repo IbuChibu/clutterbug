@@ -2131,6 +2131,15 @@
   padding: 12px 18px;
   font-size: 20px;
 }
+.guide-photo-actions {
+  display: grid;
+  gap: 12px;
+}
+.guide-photo-actions > button:not(.pixel-button) {
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+}
 .guide-mission-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
