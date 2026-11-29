@@ -70,7 +70,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         clearLocalData: async () => {
           await clearPhotos();
           localStorage.removeItem(KEY);
-          setState({ ...FRESH_GAME, missions: [] });
+          setState({ ...FRESH_GAME, missions: [...FRESH_GAME.missions] });
           setStorageError("");
         },
       }}

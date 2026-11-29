@@ -104,22 +104,35 @@ Verification evidence:
 
 Goal: ensure Bug Dex and Tidy Album are visually useful while preserving an honest AI fallback.
 
-- [ ] Define a small deterministic starter history for every fresh browser.
-- [ ] Use rights-cleared bundled photographs or explicit placeholders for starter album entries.
-- [ ] Mark seed records in code so they can be removed from a later public release.
-- [ ] Keep today's completed mission as the newest, normal record.
-- [ ] Rehearse the supplied `cluttered desk.jpg` and `clean desk.png` pair through Gemini.
-- [ ] Store only schema-valid reports keyed by cryptographic digests of the exact source bytes.
-- [ ] Attempt Gemini first and offer cached data only after a recoverable failure.
-- [ ] Require exact before image, after image, and mission-contract matches before using cached data.
-- [ ] Label fallback output “Previously analysed result.”
-- [ ] Add tests proving that changed bytes cannot receive the cached report.
+- [x] Define a small deterministic starter history for every fresh browser.
+- [x] Use user-supplied bundled photographs for the starter album entry.
+- [x] Mark seed records in code so they can be removed from a later public release.
+- [x] Keep today's completed mission as the newest, normal record.
+- [x] Rehearse the supplied `cluttered desk.jpg` and `clean desk.png` pair through Gemini.
+- [x] Store only schema-valid reports keyed by cryptographic digests of the exact source bytes.
+- [x] Attempt Gemini first and offer cached data only after a recoverable failure and explicit user
+      choice.
+- [x] Require exact before image, after image, and mission-contract matches before using cached data.
+- [x] Label fallback output “Previously analysed result.”
+- [x] Add tests proving that changed bytes cannot receive the cached report.
 
 Exit criteria:
 
 - A fresh browser has useful but clearly seeded collection content.
 - The supplied desk pair has a rehearsed, validated recovery path.
 - No arbitrary photograph can receive a prepared report.
+
+Verification evidence:
+
+- A fresh 390 × 844 browser showed one labelled sample bedroom story and exactly three discovered
+  bugs: Lady Tidy, Laundry Moth, and Cosy Caterpillar.
+- The sample album card uses the supplied room photographs, is visibly labelled “Sample adventure,”
+  and cannot be deleted as an earned mission.
+- With Gemini deliberately configured to fail, the exact desk before photo offered an explicit
+  pre-analysed mission; the exact pair and cached mission contract then offered the matching result.
+- The recovered score was visibly labelled “Previously analysed result.” Different bytes fail the
+  SHA-256 comparison in automated tests.
+- Navigation from the long reward screen to collection routes now resets to the top of the page.
 
 ## Milestone D4 — Render deployment and rehearsal
 

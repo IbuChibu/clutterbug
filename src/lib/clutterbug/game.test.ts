@@ -77,10 +77,12 @@ function changed(
   };
 }
 const count = (n: number) => Array.from({ length: n }, (_, i) => ({ ...changed(), id: String(i) }));
+const EMPTY_GAME = { ...FRESH_GAME, missions: [] };
 describe("Fresh game and levels", () => {
-  it("starts with level 1, zero XP, zero missions and zero discoveries", () => {
-    expect(stats(FRESH_GAME.missions)).toMatchObject({ xp: 0, level: 1, count: 0 });
-    expect(discoveredBugs([])).toHaveLength(0);
+  it("starts with a clearly marked sample and a few discoveries", () => {
+    expect(stats(FRESH_GAME.missions)).toMatchObject({ xp: 125, level: 1, count: 1 });
+    expect(FRESH_GAME.missions[0]?.source).toBe("sample");
+    expect(discoveredBugs(FRESH_GAME.missions).map((bug) => bug.id)).toEqual([1, 4, 10]);
   });
   it.each(LEVEL_THRESHOLDS.map((xp, i) => [i + 1, xp]))(
     "level %i begins at exactly %i XP",
@@ -199,19 +201,19 @@ describe("Verified, once-only mission awards", () => {
   it("does not award XP or discoveries if the space is unverified", () => {
     const r = record();
     r.evaluation.same_space = false;
-    expect(addCompleted(FRESH_GAME, r)).toEqual(FRESH_GAME);
+    expect(addCompleted(EMPTY_GAME, r)).toEqual(EMPTY_GAME);
     expect(stats([r]).xp).toBe(0);
     expect(discoveredBugs([r])).toHaveLength(0);
     expect(() => validateEvaluation(r.mission, r.evaluation)).toThrow();
   });
   it("awards a mission once even if submitted again", () => {
-    const once = addCompleted(FRESH_GAME, record());
+    const once = addCompleted(EMPTY_GAME, record());
     const twice = addCompleted(once, record());
     expect(twice.missions).toHaveLength(1);
     expect(stats(twice.missions).xp).toBe(100);
   });
   it("allows multiple bugs to be discovered in one mission", () => {
-    expect(addCompleted(FRESH_GAME, record()).missions[0]?.bugs).toEqual([1, 2, 15]);
+    expect(addCompleted(EMPTY_GAME, record()).missions[0]?.bugs).toEqual([1, 2, 15]);
   });
   it("rewards verified partial improvement without needing perfect completion", () => {
     const r = record();

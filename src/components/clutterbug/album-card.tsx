@@ -12,6 +12,9 @@ export function AlbumCard({
 }) {
   const before = usePhoto(record.id, "before");
   const after = usePhoto(record.id, "after");
+  const beforePhoto = record.samplePhotos?.before ?? before;
+  const afterPhoto = record.samplePhotos?.after ?? after;
+  const sample = record.source === "sample";
   const [past, setPast] = useState(false);
   return (
     <article className="photo-card">
@@ -21,19 +24,28 @@ export function AlbumCard({
         onClick={() => onOpen(record)}
         aria-label={`View ${record.mission.mission_name} details`}
       >
-        {after ? (
-          <img src={after} alt="After tidying" />
+        {afterPhoto ? (
+          <img src={afterPhoto} alt={sample ? "Sample room after tidying" : "After tidying"} />
         ) : (
           <span className="text-muted-foreground">Photo unavailable</span>
         )}
-        {before && <img src={before} className="album-before" alt="Before tidying" />}
+        {beforePhoto && (
+          <img
+            src={beforePhoto}
+            className="album-before"
+            alt={sample ? "Sample room before tidying" : "Before tidying"}
+          />
+        )}
+        {sample && <span className="sample-badge">Sample adventure</span>}
       </Button>
       <div className="flex items-center justify-between mt-2 gap-2">
-        <span className="text-[10px] text-muted-foreground">Hover to revisit the past</span>
+        <span className="text-xs text-muted-foreground">
+          {sample ? "Starter story" : "Hover to revisit the past"}
+        </span>
         <Button
           variant="ghost"
           size="sm"
-          className="h-6 px-2 text-[10px]"
+          className="h-8 px-2 text-xs"
           aria-pressed={past}
           onClick={() => setPast((v) => !v)}
         >

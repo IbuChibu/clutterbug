@@ -7,10 +7,21 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { BugSprite } from "@/components/clutterbug/sprites";
 import { useGame } from "@/components/clutterbug/game-provider";
 import { ErrorBox, PrivacyNote, Stars, usePhoto, pageMeta } from "@/components/clutterbug/shared";
-import { generateMission, evaluateMission } from "@/lib/clutterbug/api";
+import {
+  generateMission,
+  evaluateMission,
+  isRecoverableInspectionFailure,
+} from "@/lib/clutterbug/api";
 import { generateMissionFn, evaluateMissionFn } from "@/lib/clutterbug/inspection.functions";
 import { getPhoto, savePhoto, deletePhotos } from "@/lib/clutterbug/photos";
 import { BUGS, stats, type Draft } from "@/lib/clutterbug/game";
+import {
+  DEMO_RECOVERY_EVALUATION,
+  DEMO_RECOVERY_MISSION,
+  matchesDemoBefore,
+  matchesDemoMission,
+  matchesDemoPair,
+} from "@/lib/clutterbug/demo-recovery";
 
 export const Route = createFileRoute("/missions")({
   head: () =>
@@ -39,6 +50,7 @@ function Missions() {
   const [discard, setDiscard] = useState(false);
   const [saving, setSaving] = useState(false);
   const [opened, setOpened] = useState(false);
+  const [recovery, setRecovery] = useState<"mission" | "evaluation" | null>(null);
   const before = usePhoto(draft?.id ?? "", "before", revision);
   const after = usePhoto(draft?.id ?? "", "after", revision);
   const stage = draft?.stage ?? "upload";
@@ -102,19 +114,25 @@ function Missions() {
   async function analyse() {
     if (!draft || loading) return;
     setError("");
+    setRecovery(null);
     setLoading("generate");
+    let photo: Blob | undefined;
     try {
-      const photo = await getPhoto(draft.id, "before");
+      photo = await getPhoto(draft.id, "before");
       if (!photo) throw new Error("Choose a before photograph first.");
       const generated = await generateMission(photo, requestMission);
       setSlide(0);
-      saveDraft({ ...draft, mission: generated, stage: "briefing" });
+      const { analysisSource: _previousSource, ...cleanDraft } = draft;
+      saveDraft({ ...cleanDraft, mission: generated, stage: "briefing" });
     } catch (cause) {
       setError(
         cause instanceof Error
           ? cause.message
           : "The inspector couldn’t analyse your space. Please try again.",
       );
+      if (photo && isRecoverableInspectionFailure(cause) && (await matchesDemoBefore(photo))) {
+        setRecovery("mission");
+      }
     } finally {
       setLoading(null);
     }
@@ -137,9 +155,12 @@ function Missions() {
   async function inspect() {
     if (!draft || !mission || loading) return;
     setError("");
+    setRecovery(null);
     setLoading("evaluate");
+    let beforePhoto: Blob | undefined;
+    let afterPhoto: Blob | undefined;
     try {
-      const [beforePhoto, afterPhoto] = await Promise.all([
+      [beforePhoto, afterPhoto] = await Promise.all([
         getPhoto(draft.id, "before"),
         getPhoto(draft.id, "after"),
       ]);
@@ -153,6 +174,7 @@ function Missions() {
         completedAt: new Date().toISOString(),
         elapsedSeconds: draft.elapsedSeconds ?? elapsed,
         bugs: [],
+        ...(draft.analysisSource ? { source: draft.analysisSource } : {}),
       });
       setResultId(draft.id);
     } catch (cause) {
@@ -161,9 +183,44 @@ function Missions() {
           ? cause.message
           : "The inspector couldn’t compare your photos. Please try again.",
       );
+      if (
+        beforePhoto &&
+        afterPhoto &&
+        isRecoverableInspectionFailure(cause) &&
+        matchesDemoMission(mission) &&
+        (await matchesDemoPair(beforePhoto, afterPhoto))
+      ) {
+        setRecovery("evaluation");
+      }
     } finally {
       setLoading(null);
     }
+  }
+
+  function useDemoRecovery() {
+    if (!draft || !recovery) return;
+    if (recovery === "mission") {
+      setSlide(0);
+      saveDraft({
+        ...draft,
+        mission: DEMO_RECOVERY_MISSION,
+        stage: "briefing",
+        analysisSource: "demo-recovery",
+      });
+    } else {
+      finish({
+        id: draft.id,
+        mission: DEMO_RECOVERY_MISSION,
+        evaluation: DEMO_RECOVERY_EVALUATION,
+        completedAt: new Date().toISOString(),
+        elapsedSeconds: draft.elapsedSeconds ?? elapsed,
+        bugs: [],
+        source: "demo-recovery",
+      });
+      setResultId(draft.id);
+    }
+    setRecovery(null);
+    setError("");
   }
 
   async function abandon() {
@@ -279,6 +336,9 @@ function Missions() {
               <ResultPhoto id={result.id} side="after" />
             </div>
             <span className="eyebrow">MISSION COMPLETE!</span>
+            {result.source === "demo-recovery" && (
+              <span className="recovery-badge">Previously analysed result</span>
+            )}
             <strong>+{result.evaluation.total_xp_earned} XP</strong>
             <h2>{result.evaluation.percentage_improvement}% less clutter</h2>
             <Stars value={result.evaluation.star_rating} />
@@ -462,6 +522,19 @@ function Missions() {
         {error && (
           <div ref={errorRegion} className="guide-error" role="alert" tabIndex={-1}>
             <ErrorBox message={error} />
+            {recovery && (
+              <div className="recovery-offer">
+                <p>
+                  These exact demo photos have a saved, previously analysed result. Nothing will be
+                  substituted or applied to another photograph.
+                </p>
+                <Button variant="outline" onClick={useDemoRecovery}>
+                  {recovery === "mission"
+                    ? "Use pre-analysed demo mission"
+                    : "Use pre-analysed demo result"}
+                </Button>
+              </div>
+            )}
           </div>
         )}
       </main>

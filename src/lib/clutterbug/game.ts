@@ -43,6 +43,8 @@ export interface CompletedMission {
   completedAt: string;
   elapsedSeconds: number;
   bugs: number[];
+  source?: "sample" | "demo-recovery";
+  samplePhotos?: { before: string; after: string };
 }
 export interface Draft {
   id: string;
@@ -51,13 +53,87 @@ export interface Draft {
   startedAt?: number;
   checked: string[];
   elapsedSeconds?: number;
+  analysisSource?: "demo-recovery";
 }
 export interface GameState {
   name: string;
   missions: CompletedMission[];
   draft: Draft | null;
 }
-export const FRESH_GAME: GameState = { name: "Tidy Explorer", missions: [], draft: null };
+export const STARTER_MISSIONS: CompletedMission[] = [
+  {
+    id: "sample-bedroom-reset",
+    source: "sample",
+    samplePhotos: {
+      before: "/samples/bedroom-before.jpg",
+      after: "/samples/bedroom-after.jpg",
+    },
+    mission: {
+      mission_name: "Bedroom Calm Reset",
+      space_type: "bedroom",
+      mission_category: "clothing and surfaces",
+      mission_tags: ["clothing"],
+      clutter_score: 78,
+      difficulty_rating: 3,
+      objectives: [
+        {
+          id: "sample_1",
+          description: "Put loose clothes into the laundry basket.",
+          xp_reward: 50,
+        },
+        { id: "sample_2", description: "Clear the floor around the bed and chair.", xp_reward: 50 },
+        { id: "sample_3", description: "Reset the bed and nearby surfaces.", xp_reward: 50 },
+      ],
+      total_xp: 150,
+      estimated_duration: "15 minutes",
+      motivational_message: "One small zone at a time makes the whole room feel calmer.",
+    },
+    evaluation: {
+      same_space: true,
+      space_verification_notes: "Sample bedroom transformation supplied for the demo.",
+      original_clutter_score: 78,
+      new_clutter_score: 23,
+      percentage_improvement: 70,
+      star_rating: 4,
+      objectives_evaluation: [
+        {
+          id: "sample_1",
+          status: "completed",
+          xp_awarded: 50,
+          max_xp: 50,
+          notes: "Loose clothing was removed.",
+        },
+        {
+          id: "sample_2",
+          status: "completed",
+          xp_awarded: 50,
+          max_xp: 50,
+          notes: "The visible floor was cleared.",
+        },
+        {
+          id: "sample_3",
+          status: "partially_completed",
+          xp_awarded: 25,
+          max_xp: 50,
+          notes: "The bed and main surfaces were reset.",
+        },
+      ],
+      total_xp_earned: 125,
+      max_possible_xp: 150,
+      verified_mission_tags: ["clothing"],
+      victory_message: "A calmer bedroom with space to breathe — a lovely reset.",
+    },
+    completedAt: "2026-11-22T12:00:00.000Z",
+    elapsedSeconds: 720,
+    bugs: [1, 4, 10],
+  },
+];
+
+export const FRESH_GAME: GameState = {
+  name: "Tidy Explorer",
+  missions: STARTER_MISSIONS,
+  draft: null,
+};
 export const LEVEL_THRESHOLDS = [0, 250, 600, 1000, 1500, 2250, 3250, 5000, 7500, 10000] as const;
 export function levelProgress(xp: number) {
   const level = LEVEL_THRESHOLDS.filter((t) => xp >= t).length;

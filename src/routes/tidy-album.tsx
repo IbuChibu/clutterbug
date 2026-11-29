@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Camera, ArrowRight, Trash2, Images } from "lucide-react";
+import { Camera, Trash2, Images } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useGame } from "@/components/clutterbug/game-provider";
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/tidy-album")({
   head: () =>
     pageMeta(
       "Tidy Album",
-      "Revisit your real before-and-after transformations and celebrate each little Clutterbug victory.",
+      "Revisit before-and-after transformations and celebrate each little Clutterbug victory.",
     ),
   component: TidyAlbum,
 });
@@ -55,7 +55,8 @@ function TidyAlbum() {
       <div className="flex items-center justify-between gap-3 text-sm">
         <span className="inline-flex items-center gap-2">
           <Images className="size-5 text-primary" />
-          {state.missions.length} completed transformations
+          {state.missions.filter((mission) => mission.source !== "sample").length} completed ·{" "}
+          {state.missions.filter((mission) => mission.source === "sample").length} sample
         </span>
       </div>
       <div className="dex-toolbar">
@@ -116,9 +117,7 @@ function TidyAlbum() {
             </h3>
             <p>Your before-and-after moments will find a home here.</p>
             <Button variant="pixel" className="mt-6" asChild>
-              <Link to="/missions">
-                Start your first mission <ArrowRight />
-              </Link>
+              <Link to="/missions">Start your first mission</Link>
             </Button>
           </div>
         </div>
@@ -136,32 +135,39 @@ function TidyAlbum() {
           <DialogDescription>
             {selected && new Date(selected.completedAt).toLocaleDateString()} ·{" "}
             {selected?.mission.space_type.replaceAll("_", " ")}
+            {selected?.source === "sample" ? " · Sample adventure" : ""}
           </DialogDescription>
           {selected && <MissionDetails record={selected} />}
-          <div className="border-t pt-4 mt-3">
-            {confirm ? (
-              <>
-                <p className="text-sm mb-4">
-                  Delete this mission and both photographs? Its XP and associated discovery progress
-                  will also be removed. This cannot be undone.
-                </p>
-                <div className="flex gap-3">
-                  <Button variant="destructive" disabled={deleting} onClick={deleteRecord}>
-                    <Trash2 />
-                    {deleting ? "Deleting…" : "Delete permanently"}
-                  </Button>
-                  <Button variant="outline" disabled={deleting} onClick={() => setConfirm(false)}>
-                    Keep this memory
-                  </Button>
-                </div>
-              </>
-            ) : (
-              <Button variant="ghost" className="text-destructive" onClick={() => setConfirm(true)}>
-                <Trash2 />
-                Delete mission & photos
-              </Button>
-            )}
-          </div>
+          {selected?.source !== "sample" && (
+            <div className="border-t pt-4 mt-3">
+              {confirm ? (
+                <>
+                  <p className="text-sm mb-4">
+                    Delete this mission and both photographs? Its XP and associated discovery
+                    progress will also be removed. This cannot be undone.
+                  </p>
+                  <div className="flex gap-3">
+                    <Button variant="destructive" disabled={deleting} onClick={deleteRecord}>
+                      <Trash2 />
+                      {deleting ? "Deleting…" : "Delete permanently"}
+                    </Button>
+                    <Button variant="outline" disabled={deleting} onClick={() => setConfirm(false)}>
+                      Keep this memory
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <Button
+                  variant="ghost"
+                  className="text-destructive"
+                  onClick={() => setConfirm(true)}
+                >
+                  <Trash2 />
+                  Delete mission & photos
+                </Button>
+              )}
+            </div>
+          )}
           {error && <ErrorBox message={error} />}
         </DialogContent>
       </Dialog>

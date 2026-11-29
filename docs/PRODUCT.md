@@ -48,9 +48,10 @@ Success means the presenter can complete this journey without explaining the int
 
 ## Demo content
 
-Every fresh browser receives a small starter history so the Bug Dex and Tidy Album feel inhabited.
-The mission completed during the demonstration must appear as the newest entry and remain visually
-distinct from the starter records.
+Every fresh browser receives one clearly labelled sample bedroom transformation so the Bug Dex and
+Tidy Album feel inhabited. It uses the supplied `untidy room.jpeg` and `clean room.png` pair and
+unlocks three starter companions. The mission completed during the demonstration appears as the
+newest entry and remains visually distinct from the sample.
 
 Starter content is a demo-release decision, not a permanent promise for a public product. It should
 be easy to remove or convert to an explicit sample mode later.
@@ -65,8 +66,8 @@ Reference SHA-256 digests for the supplied bytes:
 - Before: `eac5b2a404116c0b2d3c237cb946ee3f00cf1ba2f1aed7515c6be91ef784da1f`
 - After: `a0a5f515eca828f09a7943e1907a4781d45f0dbb151e6a505a04df76ba2a4700`
 
-The images are currently supplied outside the repository. Any checked-in copies must have confirmed
-usage rights and must not contain private information.
+The desk images remain outside the repository and are used only through the upload flow. Optimized
+copies of the user-supplied bedroom sample are bundled under `public/samples/`.
 
 ## Product boundaries for this demo
 

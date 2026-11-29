@@ -1115,6 +1115,19 @@
 .photo-button.show-before .album-before {
   opacity: 1;
 }
+.sample-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  padding: 5px 7px;
+  border: 1px solid var(--foreground);
+  background: var(--secondary);
+  color: var(--foreground);
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  line-height: 1;
+}
 .photo-card h3 {
   font-size: 21px;
   margin: 12px 0 7px;
@@ -2322,6 +2335,30 @@
 }
 .guide-error .error-box {
   margin: 0;
+  font-size: 15px;
+}
+.recovery-offer {
+  display: grid;
+  padding: 14px;
+  gap: 10px;
+  border: 2px solid var(--border);
+  border-top: 0;
+  background: var(--card);
+}
+.recovery-offer p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.recovery-offer button {
+  min-height: 44px;
+  white-space: normal;
+}
+.recovery-badge {
+  padding: 6px 9px;
+  border: 2px solid var(--foreground);
+  background: var(--secondary);
+  font-family: var(--font-pixel);
   font-size: 15px;
 }
 

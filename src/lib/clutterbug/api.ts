@@ -2,6 +2,13 @@ import type { generateMissionFn, evaluateMissionFn } from "./inspection.function
 import type { Mission, Evaluation } from "./game";
 import { missionSchema, validateEvaluation } from "./schemas";
 
+export function isRecoverableInspectionFailure(error: unknown) {
+  if (!(error instanceof Error)) return false;
+  return /not configured|API key|usage limit|model is unavailable|temporarily busy|couldn’t be reached|unavailable right now/i.test(
+    error.message,
+  );
+}
+
 // Same-origin multipart RPC through Lovable Cloud; no external FastAPI service.
 export async function generateMission(
   before: Blob,

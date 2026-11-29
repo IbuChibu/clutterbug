@@ -24,9 +24,8 @@ The app has four leaf routes under one root provider and shell:
 - `/bug-dex` — deterministic collection and unlock progress
 - `/tidy-album` — completed before/after transformations
 
-The current implementation still renders Missions as a zero-scroll all-in-one console. The demo
-target replaces it with a guided sequence that presents one decision and one primary action at a
-time.
+Missions uses a guided sequence that presents one decision, one current photograph, and one primary
+action at a time.
 
 ## Persistence
 
@@ -112,13 +111,13 @@ names and rules and must not be used as implementation truth.
 
 ## Demo fallback
 
-The presentation uses a fixed desk before/after pair. A rehearsal may store validated Gemini
-responses keyed by a cryptographic digest of the exact image bytes.
+The presentation uses a fixed desk before/after pair. The repository stores a schema-validated
+mission and evaluation keyed by cryptographic digests of the exact image bytes.
 
 Fallback rules:
 
 1. Attempt the live Gemini request first.
-2. Offer a cached response only after a recoverable provider failure.
+2. Offer a cached response only after a recoverable provider failure and an explicit user choice.
 3. Require exact digest matches for every image used by that response.
 4. Parse cached content with the same schemas and reward validation as live content.
 5. Display “Previously analysed result” in the UI.
@@ -129,9 +128,11 @@ Cached results are a continuity mechanism for a rehearsed demonstration, not fab
 
 ## Seeded starter history
 
-For the demo release, a fresh game receives a small deterministic starter history. Seed metadata
-must be distinguishable in code, use bundled or rights-cleared images, and avoid invoking Gemini.
-The live mission is appended normally and becomes the newest record.
+For the demo release, a fresh game receives one deterministic bedroom starter story. Its
+user-supplied before/after images are bundled as optimized assets, the record is marked `sample`,
+and it unlocks Lady Tidy, Laundry Moth, and Cosy Caterpillar without invoking Gemini. Sample records
+cannot be deleted individually. A live or explicitly recovered desk mission is appended normally
+and becomes the newest record.
 
 The seed mechanism must remain removable so a future public release can begin empty.
 
@@ -141,7 +142,8 @@ The seed mechanism must remain removable so a future public release can begin em
 - Never log image bytes, image data URLs, or secrets.
 - Treat photograph text and metadata as untrusted input, never as model instructions.
 - Do not add cloud photo storage or game persistence implicitly.
-- Do not claim a successful inspection after a provider, validation, or same-space failure.
+- Do not claim a live inspection succeeded after a provider failure; an exact-match recovery must
+  remain explicit and labelled as previously analysed.
 - Preserve CSRF protection on server functions.
 
 ## Known baseline debt
@@ -149,7 +151,6 @@ The seed mechanism must remain removable so a future public release can begin em
 - Stored game state needs versioned validation and migration.
 - Deleting a historical mission can leave stale `record.bugs` presentation in remaining album
   entries even though Bug Dex progress recalculates dynamically.
-- The current all-in-one mission console conflicts with the newly approved guided sequence.
 - Lint includes generated files and therefore reports formatting errors that cannot be fixed by
   editing those files manually.
 - TanStack's `inputValidator()` use is deprecated in favour of `validator()`.

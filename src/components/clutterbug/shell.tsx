@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Pencil, Star, Settings, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -42,6 +42,9 @@ export function GameShell({ children }: { children: ReactNode }) {
   const [clearing, setClearing] = useState(false);
   const [clearError, setClearError] = useState("");
   const s = stats(state.missions);
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0 });
+  }, [location.pathname]);
   return (
     <div className="app-shell">
       <header className="brand-header">
