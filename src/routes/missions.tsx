@@ -36,7 +36,6 @@ function Missions() {
   const { state, saveDraft, finish } = useGame();
   const draft = state.draft;
   const input = useRef<HTMLInputElement>(null);
-  const camera = useRef<HTMLInputElement>(null);
   const errorRegion = useRef<HTMLDivElement>(null);
   const photoTarget = useRef<"before" | "after">("before");
   const requestMission = useServerFn(generateMissionFn);
@@ -48,6 +47,7 @@ function Missions() {
   const [slide, setSlide] = useState(0);
   const [resultId, setResultId] = useState<string | null>(null);
   const [discard, setDiscard] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [opened, setOpened] = useState(false);
   const [recovery, setRecovery] = useState<"mission" | "evaluation" | null>(null);
@@ -70,11 +70,18 @@ function Missions() {
     if (error) errorRegion.current?.focus();
   }, [error]);
 
-  function openPhoto(side: "before" | "after", useCamera = false) {
+  function openPhoto(side: "before" | "after") {
     if (loading || saving) return;
     photoTarget.current = side;
     setError("");
-    (useCamera ? camera : input).current?.click();
+    input.current?.click();
+  }
+
+  function openCamera(side: "before" | "after") {
+    if (loading || saving) return;
+    photoTarget.current = side;
+    setError("");
+    setCameraOpen(true);
   }
 
   async function choose(file: File | undefined) {
@@ -107,7 +114,6 @@ function Missions() {
     } finally {
       setSaving(false);
       if (input.current) input.current.value = "";
-      if (camera.current) camera.current.value = "";
     }
   }
 
@@ -288,16 +294,6 @@ function Missions() {
           aria-label="Upload mission photograph"
           onChange={(event) => void choose(event.target.files?.[0])}
         />
-        <input
-          ref={camera}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          className="hidden"
-          aria-label="Take mission photograph"
-          onChange={(event) => void choose(event.target.files?.[0])}
-        />
-
         <header className="guide-header">
           <div>
             <span className="eyebrow">{result ? "QUEST COMPLETE" : stepLabel(stage, loading)}</span>
@@ -382,14 +378,14 @@ function Missions() {
               disabled={saving}
               saving={saving}
               onUpload={() => openPhoto("before")}
-              onCamera={() => openPhoto("before", true)}
+              onCamera={() => openCamera("before")}
             />
             <PrivacyNote />
             <div className="guide-photo-actions">
               <Button
                 variant="pixel"
                 className="guide-primary"
-                onClick={() => openPhoto("before", true)}
+                onClick={() => openCamera("before")}
                 disabled={saving}
               >
                 <Camera /> {saving ? "Saving photo…" : "Take before photo"}
@@ -413,7 +409,7 @@ function Missions() {
               disabled={false}
               saving={saving}
               onUpload={() => openPhoto("before")}
-              onCamera={() => openPhoto("before", true)}
+              onCamera={() => openCamera("before")}
             />
             <Button variant="pixel" className="guide-primary" onClick={() => void analyse()}>
               <Flag /> Analyse space
@@ -510,7 +506,7 @@ function Missions() {
               disabled={saving}
               saving={saving}
               onUpload={() => openPhoto("after")}
-              onCamera={() => openPhoto("after", true)}
+              onCamera={() => openCamera("after")}
             />
             {after ? (
               <Button
@@ -526,7 +522,7 @@ function Missions() {
                 <Button
                   variant="pixel"
                   className="guide-primary"
-                  onClick={() => openPhoto("after", true)}
+                  onClick={() => openCamera("after")}
                   disabled={saving}
                 >
                   <Camera /> {saving ? "Saving photo…" : "Take after photo"}
@@ -576,7 +572,139 @@ function Missions() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <CameraCapture
+        open={cameraOpen}
+        side={photoTarget.current}
+        onOpenChange={setCameraOpen}
+        onCapture={(file) => {
+          setCameraOpen(false);
+          void choose(file);
+        }}
+        onUpload={() => {
+          const side = photoTarget.current;
+          setCameraOpen(false);
+          window.setTimeout(() => openPhoto(side), 0);
+        }}
+      />
     </>
+  );
+}
+
+function CameraCapture({
+  open,
+  side,
+  onOpenChange,
+  onCapture,
+  onUpload,
+}: {
+  open: boolean;
+  side: "before" | "after";
+  onOpenChange: (open: boolean) => void;
+  onCapture: (file: File) => void;
+  onUpload: () => void;
+}) {
+  const video = useRef<HTMLVideoElement>(null);
+  const stream = useRef<MediaStream | null>(null);
+  const [cameraError, setCameraError] = useState("");
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    setCameraError("");
+    setReady(false);
+
+    async function startCamera() {
+      try {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          throw new Error("Camera access is not supported by this browser.");
+        }
+        const nextStream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: { ideal: "environment" } },
+        });
+        if (cancelled) {
+          nextStream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        stream.current = nextStream;
+        if (video.current) {
+          video.current.srcObject = nextStream;
+          await video.current.play();
+        }
+      } catch (cause) {
+        if (!cancelled) {
+          setCameraError(
+            cause instanceof DOMException && cause.name === "NotAllowedError"
+              ? "Camera permission was blocked. Allow camera access in Chrome, or upload a photo instead."
+              : cause instanceof Error
+                ? cause.message
+                : "This camera could not be opened.",
+          );
+        }
+      }
+    }
+
+    void startCamera();
+    return () => {
+      cancelled = true;
+      stream.current?.getTracks().forEach((track) => track.stop());
+      stream.current = null;
+      if (video.current) video.current.srcObject = null;
+    };
+  }, [open]);
+
+  function takePhoto() {
+    const source = video.current;
+    if (!source || !source.videoWidth || !source.videoHeight) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = source.videoWidth;
+    canvas.height = source.videoHeight;
+    canvas.getContext("2d")?.drawImage(source, 0, 0);
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          setCameraError("The photo could not be captured. Please try again.");
+          return;
+        }
+        onCapture(new File([blob], `${side}-photo.jpg`, { type: "image/jpeg" }));
+      },
+      "image/jpeg",
+      0.9,
+    );
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="retro-dialog camera-dialog">
+        <DialogTitle className="font-pixel text-2xl">Take {side} photo</DialogTitle>
+        <DialogDescription>
+          Allow camera access, then frame the same area you want Clutterbug to inspect.
+        </DialogDescription>
+        <div className="camera-preview">
+          {!cameraError && !ready && <span role="status">Opening camera…</span>}
+          <video
+            ref={video}
+            muted
+            playsInline
+            onLoadedMetadata={() => setReady(true)}
+            aria-label={`Live camera preview for ${side} photo`}
+          />
+        </div>
+        {cameraError && <ErrorBox message={cameraError} />}
+        <div className="camera-actions">
+          {!cameraError && (
+            <Button variant="pixel" onClick={takePhoto} disabled={!ready}>
+              <Camera /> Capture photo
+            </Button>
+          )}
+          <Button variant="outline" onClick={onUpload}>
+            <Upload /> Upload instead
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
