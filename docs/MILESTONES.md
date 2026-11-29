@@ -16,15 +16,15 @@ Goal: establish one source of truth before changing runtime behaviour.
 - [x] Publish the current project to GitHub on `main`.
 - [x] Record the baseline test, lint, and production-build results.
 - [x] Separate product, architecture, development, and milestone documentation.
-- [x] Preserve the Lovable-managed north star and route-scoped instructions.
-- [ ] Update the Lovable-managed AI Gateway rule through Lovable so the approved Gemini migration
-      is no longer blocked by `AGENTS.md`.
+- [x] Preserve the Lovable-authored north star and route-scoped instructions.
+- [x] Remove the stale Lovable connection rules and authorize the server-only Gemini migration in
+      the project-owned `AGENTS.md`.
 
 Exit criteria:
 
 - Agents can identify current behaviour, target behaviour, and non-negotiable invariants without
   relying on the external handover.
-- The Gemini provider change is authorized in both project-owned and Lovable-managed instructions.
+- The Gemini provider change is authorized in the project-owned instructions.
 
 ## Milestone D1 — Full Gemini replacement
 

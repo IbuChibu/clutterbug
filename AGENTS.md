@@ -1,35 +1,15 @@
-<!-- LOVABLE:BEGIN -->
+# Clutterbug agent instructions
 
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
+## Repository status
 
-## What Lovable manages
+This codebase was downloaded from Lovable and is now maintained in the independent GitHub
+repository `IbuChibu/clutterbug`. It is not connected back to a Lovable project, so pushes do not
+sync to the Lovable editor. Preserve ordinary published Git history; do not force-push or rewrite
+shared commits unless the user explicitly requests it.
 
-Rules outside this block are the project's own. Change the pieces below in
-Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
-connected, `send_message` asks Lovable to do it; otherwise ask the user to
-use the editor.
-
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
-  Ask Lovable to change the schema.
-- **Generated files.** Do not edit a file whose header says it is automatically
-  generated.
-- **AI gateway.** Keep model calls on Lovable's gateway, and keep
-  `LOVABLE_API_KEY` out of browser code.
-- **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `add_connector` only returns the dashboard link. When a
-  connector is enabled, calls go through the connector gateway and need
-  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
-  own key and store it in Secrets.
-- **Secrets.** Lovable manages them. Do not put secret values in the repo.
-
-<!-- LOVABLE:END -->
+Do not edit files whose headers say they are automatically generated. Do not add database schema,
+migrations, authentication, or remote persistence unless the user explicitly expands the product
+scope.
 
 ## Project instructions
 
@@ -57,9 +37,9 @@ Read the relevant document before changing behaviour:
 - Keep original bug sprites as hand-authored pixel grids with semantic palette classes; silhouettes
   must derive from the same grids.
 
-## Current migration constraint
+## AI provider direction
 
-The user has approved a planned full Gemini replacement for the demo, documented in
-`docs/MILESTONES.md`. The Lovable-managed block above still requires Lovable's gateway and must be
-updated through Lovable before implementation switches providers. Until that managed rule is
-changed, treat the Gemini work as planned rather than active architecture.
+The user has authorized a full replacement of the Lovable AI Gateway with the Gemini Developer API,
+as documented in `docs/MILESTONES.md`. Keep the migration server-only, use `GEMINI_API_KEY` only in
+server runtime configuration, preserve structured response validation, and remove the old gateway
+only after the Gemini path is verified.

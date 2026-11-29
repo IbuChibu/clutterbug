@@ -99,8 +99,8 @@ target design is:
 - the same provider path runs locally and on Render;
 - the Lovable AI Gateway dependency and `LOVABLE_API_KEY` are removed after verification.
 
-The Lovable-managed section of `AGENTS.md` still mandates Lovable's gateway. That rule must be
-updated through Lovable before provider implementation begins.
+The repository is not connected back to Lovable. The user has explicitly authorized this provider
+replacement in the project-owned `AGENTS.md`.
 
 ## Deterministic game boundary
 

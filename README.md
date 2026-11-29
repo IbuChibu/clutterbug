@@ -33,4 +33,4 @@ and the planned Render deployment.
 - localStorage and IndexedDB persistence
 - Vitest
 
-This repository is connected to Lovable. Do not rewrite published history on the connected branch.
+This project originated in Lovable and is now maintained independently in GitHub.

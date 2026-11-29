@@ -45,8 +45,8 @@ GEMINI_MODEL=replace-with-the-approved-model
 These variables are planned inputs until the Gemini milestone is implemented. Never name a secret
 `VITE_GEMINI_API_KEY`; all `VITE_*` values are browser-exposed.
 
-For Render, configure private values in the service's Environment settings. For a Lovable-hosted
-environment, configure backend secrets through Lovable rather than committing them.
+For Render, configure private values in the service's Environment settings rather than committing
+them.
 
 ## Generated and managed files
 
@@ -108,7 +108,8 @@ Use a narrow Chrome window around 390 × 844 pixels on the presentation laptop. 
 Keep a second browser tab at Home before presenting, but do not rely on uncommitted local state as
 the only recovery path.
 
-## Git and Lovable
+## Git history
 
-The repository is connected to Lovable. Pushed commits sync into the editor. Never force-push,
-rebase, amend, or squash commits that have already been published to the connected branch.
+This repository was created from a downloaded Lovable codebase and is not connected to the Lovable
+editor. Treat GitHub `main` as the source of truth. Do not force-push, rebase, amend, or squash
+commits that have already been shared unless the user explicitly requests a history rewrite.

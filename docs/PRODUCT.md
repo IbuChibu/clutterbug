@@ -6,7 +6,7 @@ Clutterbug turns a real messy space into a small, kind game: snap it, tidy it, s
 a new companion. The primary outcome is not time spent in the app; it is a real space becoming
 more usable.
 
-The Lovable-managed north star remains in `.lovable/north-star/north-star.md`.
+The Lovable-authored north star remains in `.lovable/north-star/north-star.md`.
 
 ## Immediate goal
 
