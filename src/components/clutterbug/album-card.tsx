@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { History, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BugSprite } from "./sprites";
 import { Stars, usePhoto } from "./shared";
@@ -18,43 +19,47 @@ export function AlbumCard({
   const [past, setPast] = useState(false);
   return (
     <article className="photo-card">
-      <Button
-        variant="ghost"
-        className={`photo-button ${past ? "show-before" : ""}`}
-        onClick={() => onOpen(record)}
-        aria-label={`View ${record.mission.mission_name} details`}
-      >
-        {afterPhoto ? (
-          <img
-            src={afterPhoto}
-            alt={sample ? `Sample ${record.mission.space_type} after tidying` : "After tidying"}
-          />
-        ) : (
-          <span className="text-muted-foreground">Photo unavailable</span>
-        )}
-        {beforePhoto && (
-          <img
-            src={beforePhoto}
-            className="album-before"
-            alt={sample ? `Sample ${record.mission.space_type} before tidying` : "Before tidying"}
-          />
-        )}
-        {sample && <span className="sample-badge">Sample adventure</span>}
-      </Button>
-      <div className="flex items-center justify-between mt-2 gap-2">
-        <span className="text-xs text-muted-foreground">
-          {sample ? "Starter story" : "Hover to revisit the past"}
-        </span>
+      <div className="photo-frame">
         <Button
           variant="ghost"
-          size="sm"
-          className="h-8 px-2 text-xs"
-          aria-pressed={past}
-          onClick={() => setPast((v) => !v)}
+          className={`photo-button ${past ? "show-before" : ""}`}
+          onClick={() => onOpen(record)}
+          aria-label={`View ${record.mission.mission_name} details`}
         >
-          {past ? "Show after" : "Show before"}
+          {afterPhoto ? (
+            <img
+              src={afterPhoto}
+              alt={sample ? `Sample ${record.mission.space_type} after tidying` : "After tidying"}
+            />
+          ) : (
+            <span className="text-muted-foreground">Photo unavailable</span>
+          )}
+          {beforePhoto && (
+            <img
+              src={beforePhoto}
+              className="album-before"
+              alt={sample ? `Sample ${record.mission.space_type} before tidying` : "Before tidying"}
+            />
+          )}
+          {sample && <span className="sample-badge">Sample adventure</span>}
         </Button>
+        {beforePhoto && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="photo-compare-button"
+            aria-label={past ? "Show after photo" : "Show before photo"}
+            aria-pressed={past}
+            title={past ? "Show after photo" : "Show before photo"}
+            onClick={() => setPast((value) => !value)}
+          >
+            {past ? <Sparkles /> : <History />}
+          </Button>
+        )}
       </div>
+      <span className="mt-2 block text-xs text-muted-foreground">
+        {sample ? "Starter story" : "Before & after"}
+      </span>
       <h3>
         <Button
           variant="link"

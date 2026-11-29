@@ -1265,6 +1265,9 @@
   padding: 11px;
   box-shadow: var(--pixel-shadow);
 }
+.photo-frame {
+  position: relative;
+}
 .photo-button {
   position: relative;
   width: 100%;
@@ -1289,6 +1292,28 @@
 .photo-button:hover .album-before,
 .photo-button.show-before .album-before {
   opacity: 1;
+}
+.photo-compare-button {
+  position: absolute;
+  z-index: 4;
+  right: 10px;
+  bottom: 10px;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--card);
+  color: var(--primary);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.photo-compare-button:hover,
+.photo-compare-button[aria-pressed="true"] {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.photo-compare-button svg {
+  width: 22px;
+  height: 22px;
 }
 .sample-badge {
   position: absolute;
