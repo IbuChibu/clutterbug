@@ -124,10 +124,10 @@ Exit criteria:
 
 Verification evidence:
 
-- A fresh 390 × 844 browser showed one labelled sample bedroom story and exactly three discovered
-  bugs: Lady Tidy, Laundry Moth, and Cosy Caterpillar.
-- The sample album card uses the supplied room photographs, is visibly labelled “Sample adventure,”
-  and cannot be deleted as an earned mission.
+- A fresh 390 × 844 browser showed labelled bedroom and kitchen island stories and exactly four
+  discovered bugs: Lady Tidy, Laundry Moth, Crumb Ant, and Cosy Caterpillar.
+- Both sample album cards use the supplied photographs, are visibly labelled “Sample adventure,”
+  and cannot be deleted as earned missions.
 - With Gemini deliberately configured to fail, the exact desk before photo offered an explicit
   pre-analysed mission; the exact pair and cached mission contract then offered the matching result.
 - The recovered score was visibly labelled “Previously analysed result.” Different bytes fail the

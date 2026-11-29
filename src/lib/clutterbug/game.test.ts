@@ -80,9 +80,12 @@ const count = (n: number) => Array.from({ length: n }, (_, i) => ({ ...changed()
 const EMPTY_GAME = { ...FRESH_GAME, missions: [] };
 describe("Fresh game and levels", () => {
   it("starts with a clearly marked sample and a few discoveries", () => {
-    expect(stats(FRESH_GAME.missions)).toMatchObject({ xp: 125, level: 1, count: 1 });
-    expect(FRESH_GAME.missions[0]?.source).toBe("sample");
-    expect(discoveredBugs(FRESH_GAME.missions).map((bug) => bug.id)).toEqual([1, 4, 10]);
+    expect(stats(FRESH_GAME.missions)).toMatchObject({ xp: 225, level: 1, count: 2 });
+    expect(FRESH_GAME.missions.every((mission) => mission.source === "sample")).toBe(true);
+    expect(discoveredBugs(FRESH_GAME.missions).map((bug) => bug.id)).toEqual([1, 4, 5, 10]);
+    for (const sample of FRESH_GAME.missions) {
+      expect(validateEvaluation(sample.mission, sample.evaluation)).toEqual(sample.evaluation);
+    }
   });
   it.each(LEVEL_THRESHOLDS.map((xp, i) => [i + 1, xp]))(
     "level %i begins at exactly %i XP",

@@ -128,11 +128,11 @@ Cached results are a continuity mechanism for a rehearsed demonstration, not fab
 
 ## Seeded starter history
 
-For the demo release, a fresh game receives one deterministic bedroom starter story. Its
-user-supplied before/after images are bundled as optimized assets, the record is marked `sample`,
-and it unlocks Lady Tidy, Laundry Moth, and Cosy Caterpillar without invoking Gemini. Sample records
-cannot be deleted individually. A live or explicitly recovered desk mission is appended normally
-and becomes the newest record.
+For the demo release, a fresh game receives deterministic bedroom and kitchen island starter
+stories. Their user-supplied before/after images are bundled as optimized assets, each record is
+marked `sample`, and together they unlock Lady Tidy, Laundry Moth, Crumb Ant, and Cosy Caterpillar
+without invoking Gemini. Sample records cannot be deleted individually. A live or explicitly
+recovered desk mission is appended normally and becomes the newest record.
 
 The seed mechanism must remain removable so a future public release can begin empty.
 

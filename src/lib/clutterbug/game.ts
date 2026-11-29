@@ -127,6 +127,81 @@ export const STARTER_MISSIONS: CompletedMission[] = [
     elapsedSeconds: 720,
     bugs: [1, 4, 10],
   },
+  {
+    id: "sample-kitchen-reset",
+    source: "sample",
+    samplePhotos: {
+      before: "/samples/kitchen-before.jpg",
+      after: "/samples/kitchen-after.jpg",
+    },
+    mission: {
+      mission_name: "Kitchen Island Rescue",
+      space_type: "kitchen",
+      mission_category: "dishes and surfaces",
+      mission_tags: [],
+      clutter_score: 80,
+      difficulty_rating: 3,
+      objectives: [
+        {
+          id: "kitchen_sample_1",
+          description: "Move used dishes and cookware to the sink or dishwasher.",
+          xp_reward: 40,
+        },
+        {
+          id: "kitchen_sample_2",
+          description: "Return food, containers, and small appliances to their homes.",
+          xp_reward: 40,
+        },
+        {
+          id: "kitchen_sample_3",
+          description: "Clear and wipe the island and surrounding worktops.",
+          xp_reward: 40,
+        },
+      ],
+      total_xp: 120,
+      estimated_duration: "20 minutes",
+      motivational_message:
+        "Start with the dishes, then let the clear worktop appear one patch at a time.",
+    },
+    evaluation: {
+      same_space: true,
+      space_verification_notes: "Sample kitchen transformation supplied for the demo.",
+      original_clutter_score: 80,
+      new_clutter_score: 28,
+      percentage_improvement: 65,
+      star_rating: 4,
+      objectives_evaluation: [
+        {
+          id: "kitchen_sample_1",
+          status: "completed",
+          xp_awarded: 40,
+          max_xp: 40,
+          notes: "The dishes and cookware were cleared away.",
+        },
+        {
+          id: "kitchen_sample_2",
+          status: "completed",
+          xp_awarded: 40,
+          max_xp: 40,
+          notes: "Loose kitchen items were returned to storage.",
+        },
+        {
+          id: "kitchen_sample_3",
+          status: "partially_completed",
+          xp_awarded: 20,
+          max_xp: 40,
+          notes: "The island and visible worktops were reset.",
+        },
+      ],
+      total_xp_earned: 100,
+      max_possible_xp: 120,
+      verified_mission_tags: [],
+      victory_message: "The kitchen has its working space back — a brilliant island rescue.",
+    },
+    completedAt: "2026-11-24T12:00:00.000Z",
+    elapsedSeconds: 960,
+    bugs: [5],
+  },
 ];
 
 export const FRESH_GAME: GameState = {

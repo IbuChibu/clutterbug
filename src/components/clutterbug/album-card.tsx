@@ -25,7 +25,10 @@ export function AlbumCard({
         aria-label={`View ${record.mission.mission_name} details`}
       >
         {afterPhoto ? (
-          <img src={afterPhoto} alt={sample ? "Sample room after tidying" : "After tidying"} />
+          <img
+            src={afterPhoto}
+            alt={sample ? `Sample ${record.mission.space_type} after tidying` : "After tidying"}
+          />
         ) : (
           <span className="text-muted-foreground">Photo unavailable</span>
         )}
@@ -33,7 +36,7 @@ export function AlbumCard({
           <img
             src={beforePhoto}
             className="album-before"
-            alt={sample ? "Sample room before tidying" : "Before tidying"}
+            alt={sample ? `Sample ${record.mission.space_type} before tidying` : "Before tidying"}
           />
         )}
         {sample && <span className="sample-badge">Sample adventure</span>}
