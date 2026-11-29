@@ -13,7 +13,6 @@ const tabs = [
   { to: "/bug-dex", label: "Bug Dex", icon: 2 },
   { to: "/tidy-album", label: "Tidy Album", icon: 3 },
 ] as const;
-const WELCOME_KEY = "clutterbug-welcome-v1";
 function NavIcon({ type }: { type: number }) {
   const paths = [
     "M2 9h3V6h3V3h4v3h3v3h3v9h-6v-6H8v6H2Z",
@@ -42,19 +41,17 @@ export function GameShell({ children }: { children: ReactNode }) {
   const [clearingDialog, setClearingDialog] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [clearError, setClearError] = useState("");
-  const [welcome, setWelcome] = useState<"checking" | "show" | "hidden">("checking");
+  const [welcome, setWelcome] = useState<"checking" | "show" | "hidden">(() =>
+    location.pathname === "/" ? "checking" : "hidden",
+  );
   const s = stats(state.missions);
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0 });
   }, [location.pathname]);
   useEffect(() => {
-    if (!ready) return;
-    if (location.pathname !== "/") {
-      setWelcome("hidden");
-      return;
-    }
-    setWelcome(localStorage.getItem(WELCOME_KEY) === "seen" ? "hidden" : "show");
-  }, [location.pathname, ready]);
+    if (!ready || welcome !== "checking") return;
+    setWelcome(location.pathname === "/" ? "show" : "hidden");
+  }, [location.pathname, ready, welcome]);
 
   if (location.pathname === "/" && welcome === "checking") {
     return (
@@ -63,14 +60,7 @@ export function GameShell({ children }: { children: ReactNode }) {
   }
 
   if (ready && welcome === "show") {
-    return (
-      <WelcomeScreen
-        onEnter={() => {
-          localStorage.setItem(WELCOME_KEY, "seen");
-          setWelcome("hidden");
-        }}
-      />
-    );
+    return <WelcomeScreen onEnter={() => setWelcome("hidden")} />;
   }
 
   return (
