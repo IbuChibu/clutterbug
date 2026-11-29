@@ -138,13 +138,13 @@ Verification evidence:
 
 Goal: deliver a stable independent URL and rehearse the exact presentation path.
 
-- [ ] Prepare and verify the exact Render build, start, runtime, and health-check settings locally.
-- [ ] Give the user a short manual deployment checklist for `IbuChibu/clutterbug` on `main`.
+- [x] Prepare and verify the exact Render build, start, runtime, and health-check settings locally.
+- [x] Give the user a short manual deployment checklist for `IbuChibu/clutterbug` on `main`.
 - [ ] User: create the Render service and configure its settings in the Render dashboard.
 - [ ] User: add `GEMINI_API_KEY` and `GEMINI_MODEL` as private Render environment variables.
 - [ ] Confirm that server functions, multipart image uploads, and Gemini network calls work in the
       deployed runtime.
-- [ ] Run the complete automated suite and production build.
+- [x] Run the complete automated suite and production build.
 - [ ] Smoke-test the complete guided flow at a mobile-sized Chrome width.
 - [ ] Rehearse both the live Gemini path and exact-photo cached recovery.
 - [ ] Confirm the presenter finish control, Bug Dex, Tidy Album, and local reset.

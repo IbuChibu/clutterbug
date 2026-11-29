@@ -10,6 +10,11 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
+  nitro: {
+    // Self-hosted production builds (including Render) need a runnable Node server.
+    // Lovable pins its own managed build target through LOVABLE_NITRO_PRESET.
+    preset: "node_server",
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

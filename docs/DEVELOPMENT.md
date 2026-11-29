@@ -74,20 +74,29 @@ formatting over generated files merely to silence the check.
 ## Render target
 
 The demo requires a Render deployment created from scratch from the GitHub `main` branch. The user
-will create and configure the service manually in the Render dashboard. Before they do, confirm the
-production server entry and Render-compatible start command from a local production build; do not
-assume Vite's development server is suitable for deployment.
+will create and configure the service manually in the Render dashboard. The verified settings are:
 
-The deployment milestone must establish and record:
+| Setting             | Value                          |
+| ------------------- | ------------------------------ |
+| Service             | Web Service                    |
+| Repository / branch | `IbuChibu/clutterbug` / `main` |
+| Region              | Frankfurt                      |
+| Runtime             | Node                           |
+| Root directory      | Leave blank                    |
+| Build command       | `npm ci && npm run build`      |
+| Start command       | `npm start`                    |
+| Health check path   | `/`                            |
+| Auto-deploy         | On commit                      |
 
-- Render service type and region;
-- build command;
-- production start command;
-- required runtime version;
-- `GEMINI_API_KEY` and `GEMINI_MODEL` environment variables;
-- health check path;
-- automatic deployment policy for `main`;
-- a mobile-sized Chrome smoke test of the full mission flow.
+Set `HOST=0.0.0.0`, `NODE_VERSION=24.22.1`, `GEMINI_MODEL=gemini-3.5-flash-lite`, and the private
+`GEMINI_API_KEY` in Render Environment settings. Do not add `PORT`; Render supplies it. The
+production build emits Nitro's `node_server` output and `npm start` runs `.output/server/index.mjs`.
+This exact build and start path was verified locally with a Render-style host and port on 29
+November 2026; `/`, `/missions`, and `/favicon.svg` returned HTTP 200.
+
+The Free plan is sufficient for testing but sleeps after 15 idle minutes. For a timed live demo,
+either open the URL shortly before presenting and keep it active or use a paid instance that does
+not sleep.
 
 No secret value belongs in Render build logs, Git history, client bundles, screenshots, or issue
 reports.
