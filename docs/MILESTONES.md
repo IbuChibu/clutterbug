@@ -166,7 +166,7 @@ This roadmap records the work identified by the repository audit on 15 December 
 must remain independently reviewable and deployable. Run the relevant automated checks after every
 milestone and smoke-test Render after R1, R2, and R4.
 
-Current baseline:
+Audit starting baseline before R0:
 
 - 50 tests pass across 5 files.
 - TypeScript and the production build pass.
@@ -179,18 +179,34 @@ Current baseline:
 
 Goal: remove the known dependency vulnerability and establish a trustworthy starting point.
 
-- [ ] Update the dependency lockfile so `ws` resolves to a version that fixes
+Status: complete on 15 December 2026.
+
+- [x] Update the dependency lockfile so `ws` resolves to a version that fixes
       `GHSA-37g9-w4hg-h9qr`.
-- [ ] Run `npm audit --omit=dev` and confirm there are no high or critical production advisories.
-- [ ] Add or retain focused coverage proving the Gemini server functions remain available.
-- [ ] Record the resulting test, type-check, build, lint, and audit results.
-- [ ] Smoke-test the existing Render application before beginning build-system changes.
+- [x] Run `npm audit --omit=dev` and confirm there are no high or critical production advisories.
+- [x] Add or retain focused coverage proving the Gemini server functions remain available.
+- [x] Record the resulting test, type-check, build, lint, and audit results.
+- [x] Smoke-test the existing Render application before beginning build-system changes.
 
 Exit criteria:
 
 - No high or critical production vulnerability remains.
 - Tests, TypeScript, and the production build pass.
 - Existing deployed behaviour has not regressed.
+
+Verification evidence:
+
+- Both lockfiles resolve `ws` to `8.23.2`; compatible development-tool fixes also moved
+  `cross-spawn` to `7.1.2` and the affected nested `minimatch` to `11.0.13`.
+- `npm audit --omit=dev` reports zero vulnerabilities. The full audit has no high or critical
+  findings; its four remaining moderate findings belong to the unused Drizzle toolchain scheduled
+  for removal in R2.
+- All 50 tests pass across 5 files, including the focused Gemini provider tests; TypeScript and the
+  production build pass.
+- Lint is unchanged at 173 errors and 10 warnings, matching the audit baseline and remaining assigned
+  to R2 and R5.
+- The rebuilt local production server returned HTTP 200 for Home, Missions, Bug Dex, and Tidy Album.
+- The existing Render deployment returned HTTP 200 for Home, Missions, and the Lady Tidy favicon.
 
 ## Milestone R1 — Platform-independent build configuration
 
