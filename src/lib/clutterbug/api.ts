@@ -9,7 +9,7 @@ export function isRecoverableInspectionFailure(error: unknown) {
   );
 }
 
-// Same-origin multipart RPC through Lovable Cloud; no external FastAPI service.
+// Send photos to the same-origin TanStack Start server functions.
 export async function generateMission(
   before: Blob,
   request: (options: Parameters<typeof generateMissionFn>[0]) => Promise<Mission>,

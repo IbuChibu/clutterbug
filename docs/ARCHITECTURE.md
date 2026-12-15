@@ -61,9 +61,10 @@ provider. Product copy must not claim that photographs never leave the device.
 
 ## Inspection boundary
 
-The browser sends multipart `FormData` to bounded same-origin TanStack server functions in
-`src/lib/clutterbug/inspection.functions.ts`. Server validation accepts JPEG, PNG, and WebP blobs up
-to 6 MB and checks their real file signatures before model submission.
+The browser sends multipart `FormData` to same-origin TanStack server functions in
+`src/lib/clutterbug/inspection.functions.ts`. These requests require no account or session token.
+`src/start.ts` applies CSRF protection to server functions. Server validation accepts JPEG, PNG,
+and WebP blobs up to 6 MB and checks their real file signatures before model submission.
 
 Mission generation returns a structured mission. Evaluation compares the before and after images,
 verifies the same space, evaluates each original objective by exact ID, and returns visible evidence
@@ -151,6 +152,4 @@ The seed mechanism must remain removable so a future public release can begin em
 - Stored game state needs versioned validation and migration.
 - Deleting a historical mission can leave stale `record.bugs` presentation in remaining album
   entries even though Bug Dex progress recalculates dynamically.
-- Lint includes generated files and therefore reports formatting errors that cannot be fixed by
-  editing those files manually.
 - TanStack's `inputValidator()` use is deprecated in favour of `validator()`.

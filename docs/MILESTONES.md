@@ -252,13 +252,16 @@ Verification evidence:
 
 Goal: align the implementation with the documented local-only persistence boundary.
 
-- [ ] Remove `attachSupabaseAuth` from the global server-function middleware while preserving CSRF
+Verified locally on 15 December 2026. The Render smoke test is pending deployment of R2.
+
+- [x] Remove `attachSupabaseAuth` from the global server-function middleware while preserving CSRF
       protection.
-- [ ] Remove the generated Supabase integration directory and committed Supabase environment values.
-- [ ] Remove the unused Supabase configuration, empty Drizzle schema, and empty migration journal.
-- [ ] Remove `@supabase/supabase-js`, `drizzle-kit`, `drizzle-orm`, and `postgres`.
-- [ ] Remove obsolete Supabase and Lovable Cloud instructions from active documentation.
-- [ ] Confirm game metadata remains in `localStorage` and photos remain in IndexedDB.
+- [x] Remove the generated Supabase integration directory and committed Supabase environment values.
+- [x] Remove the unused Supabase configuration, empty Drizzle schema, and empty migration journal.
+- [x] Remove `@supabase/supabase-js`, `drizzle-kit`, `drizzle-orm`, and `postgres`.
+- [x] Remove obsolete Supabase and Lovable Cloud instructions from active documentation.
+- [x] Confirm game metadata remains in `localStorage` and photos remain in IndexedDB.
+- [ ] Confirm R2 is live on Render and repeat the four-route and Gemini smoke tests.
 
 Exit criteria:
 
@@ -266,6 +269,21 @@ Exit criteria:
 - Gemini works without Supabase environment variables.
 - The production bundle contains no Supabase packages.
 - Tests, TypeScript, lint, and the production build pass or improve against the recorded baseline.
+
+Verification evidence:
+
+- A clean `npm ci`, frozen Bun lockfile check, TypeScript, all 50 tests and the production build
+  passed. Both npm audits reported zero vulnerabilities. Lint fell from 173 errors to one existing
+  test error, with 10 warnings remaining.
+- No Supabase references were found in the application source or production output. Nitro's
+  transitive dependency `db0` still declares Drizzle as an optional peer. No Drizzle package is
+  installed.
+- The local production server returned HTTP 200 for all four routes and the favicon. Both inspection
+  functions rejected cross-site POST requests with HTTP 403.
+- With only Gemini configured, the browser restored a draft and before photo after a reload.
+  Gemini generated four objectives for the public bedroom samples. The app awarded 170 XP at
+  92% less clutter. Bug Dex showed the new discoveries. Both photos and the score remained in
+  Tidy Album after another reload.
 
 ## Milestone R3 — Remove unused frontend scaffolding
 
