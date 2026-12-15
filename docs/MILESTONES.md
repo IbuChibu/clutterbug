@@ -252,7 +252,7 @@ Verification evidence:
 
 Goal: align the implementation with the documented local-only persistence boundary.
 
-Verified locally on 15 December 2026. The Render smoke test is pending deployment of R2.
+Completed on 15 December 2026. Verified locally and on Render.
 
 - [x] Remove `attachSupabaseAuth` from the global server-function middleware while preserving CSRF
       protection.
@@ -261,7 +261,7 @@ Verified locally on 15 December 2026. The Render smoke test is pending deploymen
 - [x] Remove `@supabase/supabase-js`, `drizzle-kit`, `drizzle-orm`, and `postgres`.
 - [x] Remove obsolete Supabase and Lovable Cloud instructions from active documentation.
 - [x] Confirm game metadata remains in `localStorage` and photos remain in IndexedDB.
-- [ ] Confirm R2 is live on Render and repeat the four-route and Gemini smoke tests.
+- [x] Confirm R2 is live on Render and repeat the four-route and Gemini smoke tests.
 
 Exit criteria:
 
@@ -284,6 +284,13 @@ Verification evidence:
   Gemini generated four objectives for the public bedroom samples. The app awarded 170 XP at
   92% less clutter. Bug Dex showed the new discoveries. Both photos and the score remained in
   Tidy Album after another reload.
+- On Render, all four routes and the favicon returned HTTP 200. All 11 deployed scripts and
+  styles matched the local R2 build (`eacb595`) byte for byte and contained no Supabase or
+  Lovable Cloud references.
+- The returning browser retained 525 XP from R1. The kitchen draft survived a reload, Gemini
+  generated three objectives, and the timer counted down. Finishing early and submitting the
+  after photo earned 130 XP. After refreshing, Bug Dex showed 655 XP and Shelf Snail, and
+  Tidy Album displayed both photos alongside the previous missions.
 
 ## Milestone R3 — Remove unused frontend scaffolding
 
