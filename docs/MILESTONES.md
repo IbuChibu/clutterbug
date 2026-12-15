@@ -3,11 +3,11 @@
 This is the single roadmap for current and future work. Completed history from the former
 `roadmap.md` is preserved at the end of this document.
 
-## Demo deadline
+## Historical demo phase
 
-The immediate target is a live Render-hosted demonstration at 4:30 PM on 29 November 2026. Work is
-ordered by what protects the end-to-end presentation. Nonessential cleanup must not displace
-deployment, rehearsal, or a verified recovery path.
+The original target was a live Render-hosted demonstration at 4:30 PM on 29 November 2026. The D0–D4
+milestones preserve the decisions and verification evidence from that phase. The active roadmap now
+starts at R0 below.
 
 ## Milestone D0 — Repository and documentation baseline
 
@@ -160,30 +160,182 @@ The user will perform all Render dashboard actions. Repository work for this mil
 to preparing a deployable build, documenting the exact settings, and helping verify the resulting
 URL without handling or exposing the user's Gemini key.
 
-## Milestone P1 — Post-demo state hardening
+## Current remediation roadmap
 
-Goal: make local saves and cumulative rewards safe for broader use.
+This roadmap records the work identified by the repository audit on 15 December 2026. Each milestone
+must remain independently reviewable and deployable. Run the relevant automated checks after every
+milestone and smoke-test Render after R1, R2, and R4.
 
-- [ ] Add versioned parsing and migration for `clutterbug-save-v1`.
-- [ ] Recompute discovery presentation after mission deletion so remaining album entries cannot show
-      stale awards.
-- [ ] Add tests for corrupted saves, old saves, deletion-driven relocking, and interrupted IndexedDB
-      operations.
-- [ ] Decide whether starter history, cached reports, and presenter controls remain in public builds.
+Current baseline:
 
-## Milestone P2 — Public release readiness
+- 50 tests pass across 5 files.
+- TypeScript and the production build pass.
+- Lint fails with 173 errors and 10 warnings, mostly in unused generated Supabase sources.
+- `npm audit --omit=dev` reports one high-severity production advisory in `ws@8.21.1`.
+- No private Gemini key, Supabase secret key, or private-key material was found in tracked files or
+  the 27-commit Git history.
 
-Goal: turn the demonstration into a privacy-clear and supportable product.
+## Milestone R0 — Security and reproducible baseline
 
-- [ ] Publish a concise privacy explanation covering local storage, Google processing, deletion,
-      and relevant provider retention.
-- [ ] Add privacy-safe server diagnostics without logging images, data URLs, secrets, or sensitive
+Goal: remove the known dependency vulnerability and establish a trustworthy starting point.
+
+- [ ] Update the dependency lockfile so `ws` resolves to a version that fixes
+      `GHSA-37g9-w4hg-h9qr`.
+- [ ] Run `npm audit --omit=dev` and confirm there are no high or critical production advisories.
+- [ ] Add or retain focused coverage proving the Gemini server functions remain available.
+- [ ] Record the resulting test, type-check, build, lint, and audit results.
+- [ ] Smoke-test the existing Render application before beginning build-system changes.
+
+Exit criteria:
+
+- No high or critical production vulnerability remains.
+- Tests, TypeScript, and the production build pass.
+- Existing deployed behaviour has not regressed.
+
+## Milestone R1 — Platform-independent build configuration
+
+Goal: build and run Clutterbug without any Lovable-maintained build package.
+
+- [ ] Replace `@lovable.dev/vite-tanstack-config` with standard Vite, React, Tailwind, TanStack Start,
+      TanStack Router, and Nitro configuration.
+- [ ] Preserve the `node_server` Nitro preset, `src/server.ts` entry, `@/` aliases, development
+      server behaviour, and server-function handling.
+- [ ] Use Vite's native TypeScript path resolution if it passes the full verification gate.
+- [ ] Remove the Lovable build package and its platform-specific configuration comments.
+- [ ] Verify `npm run dev`, `npm run build`, `npm start`, multipart server functions, and a
+      Render-style local start.
+
+Exit criteria:
+
+- No `@lovable.dev` package is needed to install, build, or run the application.
+- Home, Missions, Bug Dex, and Tidy Album render correctly.
+- Gemini server functions accept and process photographs.
+- The Render deployment still starts successfully.
+
+## Milestone R2 — Remove unused Supabase and database infrastructure
+
+Goal: align the implementation with the documented local-only persistence boundary.
+
+- [ ] Remove `attachSupabaseAuth` from the global server-function middleware while preserving CSRF
+      protection.
+- [ ] Remove the generated Supabase integration directory and committed Supabase environment values.
+- [ ] Remove the unused Supabase configuration, empty Drizzle schema, and empty migration journal.
+- [ ] Remove `@supabase/supabase-js`, `drizzle-kit`, `drizzle-orm`, and `postgres`.
+- [ ] Remove obsolete Supabase and Lovable Cloud instructions from active documentation.
+- [ ] Confirm game metadata remains in `localStorage` and photos remain in IndexedDB.
+
+Exit criteria:
+
+- Runtime code contains no Supabase or `lovable.cloud` dependency.
+- Gemini works without Supabase environment variables.
+- The production bundle contains no Supabase packages.
+- Tests, TypeScript, lint, and the production build pass or improve against the recorded baseline.
+
+## Milestone R3 — Remove unused frontend scaffolding
+
+Goal: reduce the code and dependency surface without redesigning the working interface.
+
+- [ ] Retain the live Button, Dialog, and Hover Card primitives and remove unreachable UI catalogue
+      files.
+- [ ] Remove Radix and third-party packages that have no remaining consumer.
+- [ ] Remove unused React Query context, provider, router plumbing, and test setup.
+- [ ] Rename the package from `tanstack_start_ts` to `clutterbug` and regenerate the lockfile.
+- [ ] Compare the four routes at mobile and desktop widths for visual regressions.
+
+Exit criteria:
+
+- No unreachable UI catalogue or unused direct dependency remains.
+- All four routes retain their appearance and behaviour.
+- Tests, TypeScript, lint, audit, and the production build pass.
+
+## Milestone R4 — Separate demo content from user progress
+
+Goal: preserve an optional showcase experience without presenting sample history as earned progress.
+
+- [ ] Decide and document the public-build policy for starter history, presenter controls, and
+      exact-photo recovery. The recommended approach is an explicit, clearly labelled demo mode.
+- [ ] Separate sample adventures from earned missions and prevent automatic reinsertion into normal
+      saved games.
+- [ ] Ensure samples do not contribute to real XP unless the product decision explicitly requires it.
+- [ ] Keep exact-photo recovery behind demo mode, retaining its SHA-256 checks and explicit labels.
+- [ ] Add versioned Zod parsing and migrations for `clutterbug-save-v1`.
+- [ ] Recompute discovery presentation after deletion so remaining entries cannot show stale awards.
+- [ ] Add tests for corrupt saves, old saves, deletion-driven relocking, interrupted IndexedDB
+      operations, and clearing data in each supported mode.
+
+Exit criteria:
+
+- Normal users cannot mistake sample history for their own.
+- Demo mode remains reliable for showcasing the populated collection and recovery journey.
+- Valid existing progress survives migration and malformed state cannot enter the game provider.
+- Failed or unverifiable AI inspections never award progress.
+
+## Milestone R5 — Quality and production hardening
+
+Goal: establish a clean engineering gate and simplify fragile error handling.
+
+- [ ] Make lint pass, including the hand-written test expression and camera-stream cleanup warning.
+- [ ] Replace deprecated `createServerFn().inputValidator()` calls with `validator()`.
+- [ ] Verify whether the global SSR error workaround is still needed with the current TanStack/Nitro
+      versions.
+- [ ] Replace process-wide last-error state and the global `console.error` override with
+      request-scoped handling where necessary.
+- [ ] Add coverage for provider failure, malformed Gemini output, SSR failures, camera dismissal,
+      and failed IndexedDB writes.
+- [ ] Add privacy-safe server diagnostics that never log images, data URLs, secrets, or sensitive
       prompt content.
-- [ ] Define supported browsers, image limits, AI limits, and expected failure behaviour.
-- [ ] Add visual regression coverage for representative phone, tablet, desktop, and short viewport
-      sizes.
-- [ ] Remove demo-only behaviour that is not appropriate for real users.
-- [ ] Tag a reproducible release after deployed smoke tests pass.
+- [ ] Review response security headers and document supported browsers, image limits, AI limits, and
+      expected failure behaviour.
+
+Exit criteria:
+
+- Lint, tests, TypeScript, audit, and the production build all pass.
+- SSR failures retain a friendly response and useful request-scoped diagnostics.
+- Concurrent requests cannot mix error information.
+- Logs contain no credentials, image content, or sensitive local state.
+
+## Milestone R6 — Residual artifact and documentation cleanup
+
+Goal: make repository ownership, product status, and system boundaries unambiguous.
+
+- [ ] Remove the Lovable editor telemetry helper and its root error-boundary call.
+- [ ] Remove obsolete Lovable package exceptions from `bunfig.toml`.
+- [ ] Remove `.lovable/project.json`, which has no runtime consumer.
+- [ ] Consolidate the north-star wording into `docs/PRODUCT.md`; remove the Lovable-managed copy only
+      after the repository instruction requiring its preservation is explicitly changed.
+- [ ] Update Product, Architecture, Development, Milestones, README, route guidance, and `AGENTS.md`
+      so they describe the current application rather than the past demo deadline.
+- [ ] Retain only a brief and accurate historical note about the project's Lovable origin.
+- [ ] Publish a concise privacy explanation covering local storage, Google processing, deletion, and
+      relevant provider retention.
+- [ ] Strip unnecessary metadata from public sample images and decide whether to self-host fonts.
+
+Exit criteria:
+
+- No build-time or runtime Lovable dependency remains.
+- Any remaining Lovable mention is clearly historical.
+- Documentation matches the code, deployment, checks, and supported product behaviour.
+- Public assets contain no unnecessary metadata.
+
+## Milestone R7 — Release verification and deployment
+
+Goal: prove the remediated application is reproducible and reliable in production.
+
+- [ ] Run `npm ci`, `npm audit --omit=dev`, lint, TypeScript, tests, build, and local production start
+      from a clean checkout.
+- [ ] Verify the welcome animation, returning-user data, camera and upload paths, Gemini generation,
+      timer, evaluation, validated rewards, Bug Dex, Tidy Album, refresh recovery, and local reset.
+- [ ] Add visual regression coverage for representative phone, tablet, desktop, and short viewports.
+- [ ] Deploy the completed work to Render and complete the real Gemini journey twice consecutively.
+- [ ] Confirm browser network activity contains no Lovable or Supabase requests.
+- [ ] Tag a reproducible release after all deployed smoke tests pass.
+
+Exit criteria:
+
+- Every automated gate passes from a clean checkout.
+- Two consecutive production journeys complete successfully.
+- No Lovable build, runtime, authentication, or deployment dependency remains.
+- The preceding Git commit and Render deployment provide a tested rollback point.
 
 ## Completed history
 
