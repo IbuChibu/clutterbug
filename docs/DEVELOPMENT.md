@@ -25,9 +25,13 @@ runner and does not use this repository's Vitest/jsdom configuration.
 bun run dev       # local development server
 bun run test      # Vitest suite
 bun run lint      # ESLint and Prettier checks
-bun run build     # production Cloudflare/Nitro build
+bun run build     # Nitro production build for Node
 bun run preview   # preview a completed build
 ```
+
+Vite serves the app on port 8080 by default. TanStack Start handles file-based routing and server
+functions. Vite and Vitest both resolve `@/` imports from `tsconfig.json`. Production builds use
+Nitro's `node_server` preset and the custom SSR entry in `src/server.ts`.
 
 ## Environment variables
 

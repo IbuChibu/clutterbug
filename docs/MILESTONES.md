@@ -212,14 +212,17 @@ Verification evidence:
 
 Goal: build and run Clutterbug without any Lovable-maintained build package.
 
-- [ ] Replace `@lovable.dev/vite-tanstack-config` with standard Vite, React, Tailwind, TanStack Start,
+Status: verified locally on 15 December 2026. Render verification is pending deployment of R1.
+
+- [x] Replace `@lovable.dev/vite-tanstack-config` with standard Vite, React, Tailwind, TanStack Start,
       TanStack Router, and Nitro configuration.
-- [ ] Preserve the `node_server` Nitro preset, `src/server.ts` entry, `@/` aliases, development
+- [x] Preserve the `node_server` Nitro preset, `src/server.ts` entry, `@/` aliases, development
       server behaviour, and server-function handling.
-- [ ] Use Vite's native TypeScript path resolution if it passes the full verification gate.
-- [ ] Remove the Lovable build package and its platform-specific configuration comments.
-- [ ] Verify `npm run dev`, `npm run build`, `npm start`, multipart server functions, and a
+- [x] Use Vite's native TypeScript path resolution in Vite and Vitest.
+- [x] Remove the Lovable build package and its platform-specific configuration comments.
+- [x] Verify `npm run dev`, `npm run build`, `npm start`, multipart server functions, and a
       Render-style local start.
+- [ ] Confirm the R1 revision starts on Render and repeat the four-route smoke test.
 
 Exit criteria:
 
@@ -227,6 +230,19 @@ Exit criteria:
 - Home, Missions, Bug Dex, and Tidy Album render correctly.
 - Gemini server functions accept and process photographs.
 - The Render deployment still starts successfully.
+
+Verification evidence:
+
+- A clean `npm ci`, frozen Bun lockfile check, TypeScript, all 50 tests and the production build
+  passed. Neither lockfile contains the wrapper or `vite-tsconfig-paths`. The production audit
+  found zero vulnerabilities. Lint remains at the R0 baseline of 173 errors and 10 warnings.
+- Both local servers returned HTTP 200 for the four routes and favicon. Browser navigation from
+  the welcome screen through Home, Missions, Bug Dex and Tidy Album worked in the Node build.
+- Using the public bedroom samples, live Gemini generated four objectives through the development
+  server and evaluated the pair through the production server. Both used multipart requests.
+  The reverse paths rejected invalid image bytes. Browser assets contained no Gemini key or SDK.
+- The existing Render service returned HTTP 200 for all four routes and the favicon before R1
+  deployment. This establishes the comparison baseline only.
 
 ## Milestone R2 — Remove unused Supabase and database infrastructure
 
