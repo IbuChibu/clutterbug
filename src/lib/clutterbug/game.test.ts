@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import {
   BUGS,
   LEVEL_THRESHOLDS,
@@ -234,8 +234,9 @@ describe("Verified, once-only mission awards", () => {
   });
   it("cannot award XP for an unverifiable objective", () => {
     const r = record();
-    r.evaluation.objectives_evaluation[0] &&
-      (r.evaluation.objectives_evaluation[0].status = "unverifiable");
+    const objective = r.evaluation.objectives_evaluation[0];
+    assert(objective);
+    objective.status = "unverifiable";
     expect(() => validateEvaluation(r.mission, r.evaluation)).toThrow();
   });
   it("rejects rewards that exceed the original objective budget", () => {

@@ -296,18 +296,34 @@ Verification evidence:
 
 Goal: reduce the code and dependency surface without redesigning the working interface.
 
-- [ ] Retain the live Button, Dialog, and Hover Card primitives and remove unreachable UI catalogue
+Completed locally on 15 December 2026.
+
+- [x] Retain the live Button, Dialog, and Hover Card primitives and remove unreachable UI catalogue
       files.
-- [ ] Remove Radix and third-party packages that have no remaining consumer.
-- [ ] Remove unused React Query context, provider, router plumbing, and test setup.
-- [ ] Rename the package from `tanstack_start_ts` to `clutterbug` and regenerate the lockfile.
-- [ ] Compare the four routes at mobile and desktop widths for visual regressions.
+- [x] Remove Radix and third-party packages that have no remaining consumer.
+- [x] Remove unused React Query context, provider, router plumbing, and test setup.
+- [x] Rename the package from `tanstack_start_ts` to `clutterbug` and regenerate both lockfiles.
+- [x] Compare the four routes at mobile and desktop widths for visual regressions.
 
 Exit criteria:
 
 - No unreachable UI catalogue or unused direct dependency remains.
 - All four routes retain their appearance and behaviour.
 - Tests, TypeScript, lint, audit, and the production build pass.
+
+Verification evidence:
+
+- Removed 43 unused UI files and the sidebar-only mobile hook. Direct dependencies, including
+  development tools, fell from 72 to 35. The production scripts and styles totalled 641,427 bytes,
+  down from 710,371 bytes in R2.
+- The clean npm install, frozen Bun lockfile check, TypeScript, 53 tests and production build passed.
+  Both npm audits reported zero vulnerabilities after patching the two transitive `semver` versions.
+  Lint passed with four warnings after correcting the existing unverifiable-objective test.
+- Compared R2 and R3 with identical starter data at 390 × 844 and 1280 × 720. All four routes
+  matched in layout. Seven screenshot pairs were identical. Mobile Home showed the floating
+  ladybird at a different point in its animation.
+- Verified the player-name, bug and album dialogs and the photo comparison toggle. A live Gemini
+  kitchen mission earned 175 XP and five stars. Both photos and the score survived an album reload.
 
 ## Milestone R4 — Separate demo content from user progress
 
@@ -335,7 +351,7 @@ Exit criteria:
 
 Goal: establish a clean engineering gate and simplify fragile error handling.
 
-- [ ] Make lint pass, including the hand-written test expression and camera-stream cleanup warning.
+- [ ] Resolve the remaining Fast Refresh and camera-stream cleanup warnings.
 - [ ] Replace deprecated `createServerFn().inputValidator()` calls with `validator()`.
 - [ ] Verify whether the global SSR error workaround is still needed with the current TanStack/Nitro
       versions.

@@ -8,7 +8,7 @@ export default defineConfig(({ command }) => ({
   server: { host: "::", port: 8080 },
   resolve: {
     tsconfigPaths: true,
-    dedupe: ["react", "react-dom", "@tanstack/react-query", "@tanstack/query-core"],
+    dedupe: ["react", "react-dom"],
   },
   css: { transformer: "lightningcss" },
   plugins: [

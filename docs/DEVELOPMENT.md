@@ -57,12 +57,12 @@ Route conventions are documented in `src/routes/README.md`.
 
 ## Baseline verification
 
-Verified locally on 15 December 2026 after R2:
+Verified locally on 15 December 2026 after R3:
 
 - `npm ci`, `npx tsc --noEmit` and `npm run build` passed.
-- `npm run test` passed all 50 tests across 5 files.
+- `npm run test` passed all 53 tests across 5 files.
 - `npm audit` and `npm audit --omit=dev` both reported zero vulnerabilities.
-- `npm run lint` reported one existing error in `src/lib/clutterbug/game.test.ts` and 10 warnings.
+- `npm run lint` passed with three Fast Refresh warnings and one camera cleanup warning.
   See R5 in `docs/MILESTONES.md` for the remaining lint and server function deprecation work.
 
 ## Render target
