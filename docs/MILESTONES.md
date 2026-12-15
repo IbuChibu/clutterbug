@@ -212,7 +212,7 @@ Verification evidence:
 
 Goal: build and run Clutterbug without any Lovable-maintained build package.
 
-Status: verified locally on 15 December 2026. Render verification is pending deployment of R1.
+Status: complete on 15 December 2026. Verified locally and on Render.
 
 - [x] Replace `@lovable.dev/vite-tanstack-config` with standard Vite, React, Tailwind, TanStack Start,
       TanStack Router, and Nitro configuration.
@@ -222,7 +222,7 @@ Status: verified locally on 15 December 2026. Render verification is pending dep
 - [x] Remove the Lovable build package and its platform-specific configuration comments.
 - [x] Verify `npm run dev`, `npm run build`, `npm start`, multipart server functions, and a
       Render-style local start.
-- [ ] Confirm the R1 revision starts on Render and repeat the four-route smoke test.
+- [x] Confirm the R1 revision starts on Render and repeat the four-route smoke test.
 
 Exit criteria:
 
@@ -241,8 +241,12 @@ Verification evidence:
 - Using the public bedroom samples, live Gemini generated four objectives through the development
   server and evaluated the pair through the production server. Both used multipart requests.
   The reverse paths rejected invalid image bytes. Browser assets contained no Gemini key or SDK.
-- The existing Render service returned HTTP 200 for all four routes and the favicon before R1
-  deployment. This establishes the comparison baseline only.
+- The project owner confirmed R1 (`2381f12`) was live on Render. All four routes and the favicon
+  returned HTTP 200 before and after deployment.
+- On Render, Gemini generated three objectives from the public kitchen sample. The timer counted
+  down, early finish opened the after-photo step, and the completed mission showed 92% less clutter,
+  five stars and 125 XP. Both unlocked bugs appeared in the Bug Dex. The Tidy Album comparison
+  control worked, and both photos and the result were still available after a reload.
 
 ## Milestone R2 — Remove unused Supabase and database infrastructure
 
