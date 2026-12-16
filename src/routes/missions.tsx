@@ -415,6 +415,7 @@ function Missions() {
               onUpload={() => openPhoto("before")}
               onCamera={() => openCamera("before")}
             />
+            <PrivacyNote />
             <Button
               variant="pixel"
               className="guide-primary"
@@ -520,6 +521,7 @@ function Missions() {
               onUpload={() => openPhoto("after")}
               onCamera={() => openCamera("after")}
             />
+            <PrivacyNote />
             {after ? (
               <Button
                 variant="pixel"

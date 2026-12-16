@@ -1,21 +1,19 @@
-# Routes
+# Clutterbug routes
 
-TanStack Start uses **file-based routing**. Every `.tsx` file in this directory
-defines a route. Do **not** create `src/pages/`, `src/routes/_app/index.tsx`, or
-`app/layout.tsx` — those are Next.js / Remix conventions. The only root layout
-is `src/routes/__root.tsx`.
+TanStack Start generates the route tree from the files in this directory.
 
-## Conventions
+| File | Path | Responsibility |
+| --- | --- | --- |
+| `__root.tsx` | All routes | Document head, search validation, error handling, one GameProvider and GameShell around the Outlet |
+| `index.tsx` | `/` | Home, progress, companions and latest transformation |
+| `missions.tsx` | `/missions` | Camera, uploads, mission briefing, timer, comparison and result |
+| `bug-dex.tsx` | `/bug-dex` | Discoveries, unlock criteria, filters and sorting |
+| `tidy-album.tsx` | `/tidy-album` | Photo comparison, mission details and confirmed deletion |
 
-| File | URL |
-| --- | --- |
-| `index.tsx` | `/` |
-| `about.tsx` | `/about` |
-| `users/index.tsx` | `/users` |
-| `users/$id.tsx` | `/users/:id` (dynamic — bare `$`, no curly braces) |
-| `posts/{-$category}.tsx` | `/posts/:category?` (optional segment) |
-| `files/$.tsx` | `/files/*` (splat — read via `_splat` param, never `*`) |
-| `_layout.tsx` | layout route (renders children via `<Outlet />`) |
-| `__root.tsx` | app shell — wraps every page; preserve `<Outlet />` |
+Use router links for navigation. The root retains `?demo=true` and keys the provider by game mode.
+Keep the shell mounted across tab changes. Its welcome screen runs on a fresh Home visit, including
+returning visits, and direct links open their requested route.
 
-`routeTree.gen.ts` is auto-generated. Don't edit it by hand.
+Keep shared UI in `src/components/clutterbug/`, game rules in `src/lib/clutterbug/` and route
+tests in `src/test/`. Use `pageMeta` from `src/lib/page-meta.ts` for leaf page metadata.
+Never edit `src/routeTree.gen.ts` by hand.

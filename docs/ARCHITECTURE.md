@@ -1,7 +1,7 @@
 # Clutterbug architecture
 
-This document describes both the committed baseline and the explicitly planned demo target. A
-planned item is not current behaviour until its milestone is completed and verified.
+Clutterbug is a React application with TanStack Start server functions. Vite builds the client
+and Nitro runs the Node server on Render. The app serves its own styles, fonts and sample photos.
 
 ## System overview
 
@@ -71,8 +71,10 @@ provider attempts to restore the previous save. The two browser stores cannot co
 A reset clears the active game's entire photo store before removing its metadata. The other game
 and unrelated browser data remain intact.
 
-Photographs are local at rest but leave the device temporarily when submitted to the configured AI
-provider. Product copy must not claim that photographs never leave the device.
+Choosing or taking a photo stores it in the browser. Requesting an inspection sends it through
+the app server to Google Gemini. The server passes image bytes inline without creating cloud
+files or saving a copy. Local deletion does not change Google’s retention of submitted data.
+See [Privacy and storage](../README.md#privacy-and-storage).
 
 ## Inspection boundary
 
@@ -99,24 +101,11 @@ It passes the returned objective list through to validation without filling in m
 
 ## AI provider
 
-`src/lib/clutterbug/gemini.server.ts` uses Google's `@google/genai` server SDK. The demo is pinned
-to `gemini-3.5-flash-lite` through `GEMINI_MODEL`; it was selected after `gemini-3.8-flash` returned
-temporary high-demand errors and `gemini-3.5-flash` timed out on the structured image request.
-
-The implemented provider boundary:
-
-- `GEMINI_API_KEY` and the selected model are read only in server code;
-- validated images are sent as inline image parts;
-- mission and evaluation responses use structured JSON and the existing Zod contracts;
-- maps provider errors to safe, specific UI messages;
-- runs locally and is intended to run unchanged on Render;
-- has no Lovable AI Gateway or `LOVABLE_API_KEY` runtime dependency.
-
-The repository is not connected back to Lovable. The user has explicitly authorized this provider
-replacement in the project-owned `AGENTS.md`.
-
-The supplied desk pair passed the real local provider path: Gemini confirmed the same space,
-calculated 93% improvement, returned five stars, and produced schema-valid objective rewards.
+`src/lib/clutterbug/gemini.server.ts` uses the Google Gen AI SDK with the server's `GEMINI_API_KEY`.
+`GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`. Both modes use the same inspection functions.
+Generation sends the before photo. Evaluation sends the mission and both photos.
+`inspection.server.ts` validates structured output before calculating rewards. The UI receives
+a safe error for a provider failure or malformed response. The draft remains available for retry.
 
 ## Deterministic game boundary
 
@@ -125,13 +114,12 @@ rules. AI never chooses a bug or level. The provider supplies evidence-oriented 
 validated server code calculates bounded XP, and pure game functions calculate cumulative progress
 and discoveries.
 
-The live bug catalogue and tests are authoritative. An older handover described a different set of
-names and rules and must not be used as implementation truth.
+The live bug catalogue and its tests define unlock criteria.
 
 ## Demo fallback
 
 Only demo mode offers recovery. The personal game keeps the draft and offers a retry.
-The presentation uses a fixed desk before/after pair. The repository stores a schema-validated
+Recovery uses a fixed desk before/after pair. The repository stores a schema-validated
 mission and evaluation keyed by cryptographic digests of the exact image bytes.
 
 Fallback rules:
@@ -144,7 +132,7 @@ Fallback rules:
 6. Never use a cached response for different bytes, approximate visual similarity, or an unknown
    mission contract.
 
-Cached results are a continuity mechanism for a rehearsed demonstration, not fabricated AI output.
+The album keeps a source marker on missions completed with a recovered result.
 
 ## Seeded starter history
 
@@ -179,7 +167,7 @@ format. A stream that has already sent headers cannot switch to the retry page.
 
 Dynamic responses restrict framing, embedded objects, base URLs, referrers, MIME sniffing and
 device permissions. Camera access remains available to the app's own origin. The content security
-policy leaves script and style loading unchanged for hydration and external fonts. Serialized
-server function results and 5xx responses use `Cache-Control: no-store`. Static files served
-directly by Nitro or the hosting edge bypass this entry. Review their headers and HTTPS policy
-separately when changing hosts.
+policy leaves script and style loading unchanged for hydration. The two variable fonts load
+from `/fonts/` on the same origin. Serialized server function results and 5xx responses use
+`Cache-Control: no-store`. Static files served directly by Nitro or the hosting edge bypass this
+entry. Review their headers and HTTPS policy separately when changing hosts.

@@ -2,10 +2,9 @@
 
 ## Repository status
 
-This codebase was downloaded from Lovable and is now maintained in the independent GitHub
-repository `IbuChibu/clutterbug`. It is not connected back to a Lovable project, so pushes do not
-sync to the Lovable editor. Preserve ordinary published Git history; do not force-push or rewrite
-shared commits unless the user explicitly requests it.
+GitHub repository `IbuChibu/clutterbug` is the source of truth. Render deploys from `main`.
+Preserve published Git history. Do not force-push or rewrite shared commits unless the user
+explicitly requests it.
 
 Do not edit files whose headers say they are automatically generated. Do not add database schema,
 migrations, authentication, or remote persistence unless the user explicitly expands the product
@@ -15,8 +14,8 @@ scope.
 
 Read the relevant document before changing behaviour:
 
-- Product intent and demo journey: `docs/PRODUCT.md`
-- Current and target system boundaries: `docs/ARCHITECTURE.md`
+- Product goal, weekly metric and personal and demo journeys: `docs/PRODUCT.md`
+- System boundaries and data flows: `docs/ARCHITECTURE.md`
 - Local development, secrets, checks, and deployment: `docs/DEVELOPMENT.md`
 - Ordered work and acceptance criteria: `docs/MILESTONES.md`
 - Route-file conventions: `src/routes/README.md`
@@ -31,15 +30,20 @@ Read the relevant document before changing behaviour:
   browser bundle or be committed to the repository.
 - Validate image type, size, file signature, and every structured model response before changing
   game state.
-- Clear Clutterbug data through the root game provider, clear the entire photo store, and then
-  return Home without wiping unrelated browser storage.
+- Keep personal and demo saves and photos separate. Reset through the root game provider,
+  clear the active game's entire photo store, then return Home. Preserve the other mode
+  and unrelated browser storage.
 - Preserve one root game provider and shell across the four leaf routes.
 - Keep original bug sprites as hand-authored pixel grids with semantic palette classes; silhouettes
   must derive from the same grids.
 
-## AI provider direction
+## Inspection and verification
 
-The user has authorized a full replacement of the Lovable AI Gateway with the Gemini Developer API,
-as documented in `docs/MILESTONES.md`. Keep the migration server-only, use `GEMINI_API_KEY` only in
-server runtime configuration, preserve structured response validation, and remove the old gateway
-only after the Gemini path is verified.
+Use the Gemini Developer API with `GEMINI_API_KEY` in server runtime configuration only.
+Keep diagnostic events free of raw errors, credentials, photos, prompts and game data.
+Offer previously analysed results only in demo mode after a recoverable live failure,
+an exact digest and mission match as applicable, and explicit player choice.
+
+Use `npm ci` for the Render-compatible install. Check changes with `npm run lint`,
+`npx tsc --noEmit`, `npm test` and `npm run build`. Use an isolated profile or disposable
+demo mission for smoke tests. Preserve existing player data.

@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { BugSprite } from "./sprites";
 import { useGame } from "./game-context";
 import { stats } from "@/lib/clutterbug/game";
-import { ErrorBox } from "./shared";
+import { ErrorBox, PrivacyNote } from "./shared";
 const tabs = [
   { to: "/", label: "Home", icon: 0 },
   { to: "/missions", label: "Missions", icon: 1 },
@@ -199,6 +199,7 @@ export function GameShell({ children }: { children: ReactNode }) {
               ? "Exit to your personal game or reset this demo to the two sample missions. Resetting permanently deletes your demo name, progress, draft and photos. Your personal game stays safe."
               : "Permanently delete your personal game, including your name, progress, current quest and saved photos. You’ll start again with Lady Tidy at level 1. Your demo stays safe. This cannot be undone."}
           </DialogDescription>
+          <PrivacyNote />
           {clearError && <ErrorBox message={clearError} />}
           <div className="flex flex-wrap justify-end gap-3">
             {demo && (

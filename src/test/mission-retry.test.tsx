@@ -61,6 +61,30 @@ describe("Mission recovery controls", () => {
     return view;
   }
 
+  it("explains photo processing before upload and on a resumed mission without sending anything", async () => {
+    const view = await start();
+    const notice = /Google Gemini checks photos on request/;
+    fireEvent.click(screen.getByText(notice));
+    expect(screen.getByText(/Delete a mission in Tidy Album/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "abuse monitoring" }).getAttribute("href")).toBe(
+      "https://ai.google.dev/gemini-api/docs/usage-policies",
+    );
+    view.unmount();
+    saveGame("normal", {
+      ...freshGame("normal"),
+      draft: { id: "desk", stage: "upload", checked: [] },
+    });
+    render(
+      <GameProvider mode="normal">
+        <Missions />
+      </GameProvider>,
+    );
+    await screen.findByRole("button", { name: "Analyse space" });
+    expect(screen.getByText(notice)).toBeTruthy();
+    expect(generateMissionFn).not.toHaveBeenCalled();
+    expect(evaluateMissionFn).not.toHaveBeenCalled();
+  });
+
   it("keeps a failed photo write out of the draft and lets the player retry", async () => {
     await start();
     const input = screen.getByLabelText("Upload mission photograph");

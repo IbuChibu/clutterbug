@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, ShieldCheck } from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, ShieldCheck } from "lucide-react";
 import { BugSprite } from "./sprites";
 import { usePhoto } from "./use-photo";
 import { BUGS, type CompletedMission } from "@/lib/clutterbug/game";
@@ -143,9 +143,32 @@ export function MissionDetails({ record }: { record: CompletedMission }) {
 }
 export function PrivacyNote() {
   return (
-    <span className="inline-flex items-center gap-1.5">
-      <ShieldCheck className="size-3.5" />
-      Stored on this device; sent to Gemini only when you request analysis
-    </span>
+    <details className="privacy-note group text-sm">
+      <summary className="flex cursor-pointer items-center gap-2 py-2 font-bold">
+        <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
+        Google Gemini checks photos on request
+        <ChevronDown aria-hidden="true" className="ml-auto size-4 shrink-0 group-open:rotate-180" />
+      </summary>
+      <div className="space-y-2">
+        <p>
+          This browser saves your photos and progress. Analysis sends your before photo through
+          Clutterbug to Google Gemini. Scoring sends both photos and the mission. Keep people,
+          addresses and private documents out of frame.
+        </p>
+        <p>
+          Delete a mission in Tidy Album or reset the current game in settings. This removes browser
+          copies only. For{" "}
+          <a
+            className="underline"
+            href="https://ai.google.dev/gemini-api/docs/usage-policies"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            abuse monitoring
+          </a>
+          , Google may keep inputs and responses for 55 days.
+        </p>
+      </div>
+    </details>
   );
 }

@@ -2,29 +2,25 @@
 
 ## North star
 
-Clutterbug turns a real messy space into a small, kind game: snap it, tidy it, score it, and collect
-a new companion. The primary outcome is not time spent in the app; it is a real space becoming
-more usable.
+Players turn messy spaces into tidy ones they live in.
 
-The Lovable-authored north star remains in `.lovable/north-star/north-star.md`.
+The weekly measure of success is the number of tidying quests verified complete by the photo check.
+This guides product decisions. Clutterbug collects no central analytics for it.
 
-## User journey
+## Player journey
 
 Clutterbug runs as a mobile-first web application on Render. The personal game and the optional
 showcase share the same welcome animation, pixel art and guided mission flow.
 
-Success means the presenter can complete this journey without explaining the interface:
+The interface guides players through one quest at a time.
 
-1. Open Home and understand the game immediately.
-2. Start a mission.
-3. Upload a cluttered-space photograph.
-4. Receive concise AI-generated recommendations.
-5. Start the timer and view one task at a time.
-6. Use a discreet presenter control to finish the tidying stage without waiting.
-7. Upload the after photograph.
-8. Receive a verified score, XP, stars, and any new bug discovery.
-9. Show the populated Bug Dex.
-10. Show the populated Tidy Album, including the just-completed mission.
+1. Enter from the welcome screen and start or resume a mission on Home.
+2. Take or upload a photo of one cluttered area.
+3. Request a Gemini inspection and review the suggested tasks.
+4. Start the timer and work through one task at a time. Finish early or keep going after zero.
+5. Take or upload a second photo from a similar angle and request a comparison.
+6. See the verified improvement, XP, stars and any new companions.
+7. Visit Bug Dex and compare the two photos in Tidy Album.
 
 ## Experience principles
 
@@ -38,16 +34,14 @@ Success means the presenter can complete this journey without explaining the int
   the player.
 - **Evidence before rewards.** Different-space, unchanged, or unverifiable photographs cannot earn
   XP or bugs.
-- **Honest fallback.** A failed live AI call may offer a previously validated report only for the
+- **Honest fallback.** Only the demo can offer a previously validated report for the
   exact same image bytes, clearly labelled as previously analysed. It must never invent a live
   result or apply a report to different photographs.
 - **Local persistence.** Game history and photo storage remain on the device. Photographs may be
   transmitted to the configured AI provider for analysis, which must be disclosed before the first
   inspection.
 
-## R4 product specification
-
-These decisions define the target behaviour. See `docs/MILESTONES.md` for implementation status.
+## Personal and demo games
 
 | Decision | Personal game | Demo game |
 | --- | --- | --- |
@@ -59,7 +53,7 @@ These decisions define the target behaviour. See `docs/MILESTONES.md` for implem
 | Gemini failure | Preserve photos and draft, explain the problem and offer retry | Same, plus explicit recovery for the exact rehearsed desk photos |
 | Settings | Clear Local Data resets the personal game | Reset Demo restores the two samples. Exit Demo returns to the personal game without resetting either one |
 
-Show a small retro DEMO badge in the demo header. Keep the mode through navigation and refresh.
+The DEMO badge and URL flag persist through tab changes and refreshes.
 Each mode remembers its own name, progress, draft and photos across visits. Neither reset may
 affect the other game or unrelated browser data.
 
@@ -87,7 +81,7 @@ Reference SHA-256 digests for the supplied bytes:
 The desk images remain outside the repository and are used only through the upload flow. Optimized
 copies of the user-supplied bedroom and kitchen island samples are bundled under `public/samples/`.
 
-## Product boundaries for this demo
+## Product boundaries
 
 - No accounts, social features, cloud save, subscriptions, notifications, or admin interface.
 - No PWA installation, service worker, or offline AI inspection.

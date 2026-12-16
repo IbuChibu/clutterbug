@@ -1,7 +1,7 @@
 # Clutterbug
 
-Clutterbug turns tidying a real space into a small, kind game: take a photo, receive a focused
-quest, tidy one step at a time, verify the result, and collect pixel bug companions.
+Turn one cluttered corner into a short tidying quest. Take a photo, follow a few tasks,
+then compare the result and collect pixel bug companions.
 
 <p align="center">
   <img src="docs/images/readme-welcome.jpg" alt="Clutterbug welcome screen" width="390" />
@@ -13,40 +13,28 @@ quest, tidy one step at a time, verify the result, and collect pixel bug compani
   <a href="https://clutterbug.onrender.com/?demo=true">Try the live demo</a>
 </p>
 
-## What is Clutterbug?
+## How to play
 
-Clutterbug is a mobile-first web app that makes an overwhelming room or surface feel like an
-achievable adventure. Instead of presenting a long productivity checklist, it asks for one photo
-and uses Gemini image analysis to turn the visible clutter into a short mission.
+1. Take or upload a photo of a space you want to tidy. Choose **Analyse space** to ask
+   Google Gemini for a short list of tasks based on what it can see.
+2. Start the timer and focus on one task at a time. Finish early or take extra time.
+   You can refresh the page and come back to the same quest.
+3. Photograph the same space from a similar angle. Choose **Score transformation** to
+   compare the photos. Clutterbug calculates stars and XP from verified progress.
+4. Find new companions in **Bug Dex** and revisit your photos in **Tidy Album**.
+   Tap the comparison control to switch between the before and after views.
 
-After the user tidies the space, a second photograph is checked against the original. Verified
-progress earns XP, stars, and deterministic Bug Dex discoveries. The result is saved as a
-before-and-after story in the Tidy Album.
+## Pick a game
 
-The experience is deliberately gentle and game-like: one decision at a time, no shame for partial
-progress, and plenty of celebration for making a space feel better.
+| | [Personal game](https://clutterbug.onrender.com/) | [Demo](https://clutterbug.onrender.com/?demo=true) |
+| --- | --- | --- |
+| Starting XP | 0 | 225 |
+| Companions | Lady Tidy, with 19 to discover | Lady Tidy and three sample discoveries |
+| Album | Empty until your first completed quest | Two labelled bedroom and kitchen examples |
 
-## The player journey
-
-1. Open Clutterbug and start a mission.
-2. Take or upload a photograph of one cluttered space.
-3. Let Gemini identify the space and generate a few visible, achievable objectives.
-4. Follow one task at a time while the mission timer runs.
-5. Take or upload an after photograph.
-6. Let Clutterbug compare the transformation and score the visible improvement.
-7. Earn XP and stars, discover new bugs, and save the transformation to the album.
-
-## Features
-
-- **Guided photo missions** with camera and file-upload options.
-- **Gemini-powered recommendations** based on the space in front of you.
-- **One-task-at-a-time guidance** with a simple mission timer.
-- **XP, levels, stars, and 20 collectible bug companions.**
-- **A Tidy Album** for revisiting before-and-after transformations.
-- **Local progress** that stays with the current browser.
-- **Seeded starter stories** so a new browser immediately has an inhabited collection to explore.
-- **Responsive retro interface** designed around a narrow mobile viewport while remaining usable
-  on a laptop.
+Both modes use live Gemini inspections. Each keeps its own progress and photos in this browser.
+If an inspection fails, retry from the saved draft. Only the demo can offer a previously
+analysed report for the exact rehearsed desk photos. Using it is optional.
 
 ## App tour
 
@@ -73,29 +61,23 @@ progress, and plenty of celebration for making a space feel better.
 
 <img src="docs/images/readme-desktop-bug-dex.jpg" alt="The Clutterbug Bug Dex on desktop" />
 
-## How it works
-
-The first photograph gives Gemini enough context to recognise the type of space and suggest a small
-set of achievable tasks. The after photograph is compared with the original to create a score and
-mission result. Clutterbug then turns that result into XP, stars, and new Bug Dex discoveries.
-
-Progress and photographs are saved in the browser, so a player can refresh the page and continue
-their current mission.
-
 ## Privacy and storage
 
-Clutterbug currently has no accounts or cloud save. Progress and original photographs are kept in
-the current browser. Photographs are sent to Google Gemini when the user asks Clutterbug to analyse
-or compare them. Using another browser or device starts a separate game.
+Clutterbug saves your name, progress and photos in this browser. There are no accounts or cloud
+saves. Choosing analysis sends the before photo through the app server to Google Gemini. Scoring
+sends both photos and the mission. Keep people, addresses and private documents out of frame.
 
-More detail is available in the [architecture document](docs/ARCHITECTURE.md).
+Delete individual missions and their photos in Tidy Album, or use **Clear Local Data** or
+**Reset Demo** in settings to clear the active game. This affects browser copies only.
+Google describes a [55-day abuse monitoring period](https://ai.google.dev/gemini-api/docs/usage-policies)
+for prompts, context and responses. Other processing depends on the
+[Gemini API terms](https://ai.google.dev/gemini-api/terms) for the deployment.
 
 ## Run locally
 
 ### Requirements
 
-- Node.js 24 or a compatible current release
-- npm or Bun
+- Node.js 24 and npm
 - A Gemini Developer API key for live photograph analysis
 
 ### Setup
@@ -131,8 +113,8 @@ Open the local URL printed by Vite.
 | `npm start`     | Run the completed production build                  |
 | `npm run lint`  | Run ESLint and formatting checks                    |
 
-The repository also supports the equivalent `bun run ...` commands. Use `bun run test`, not
-`bun test`, so the project uses its configured Vitest environment.
+Use `npx tsc --noEmit` for type checking and `npm audit` for dependency advisories.
+If using Bun, run `bun run test` to use the configured Vitest environment.
 
 ## Deployment
 
@@ -151,14 +133,10 @@ and deployment checklist.
 - Vitest
 - Render
 
-## Project status
+## Project history
 
-Clutterbug began as a Lovable project and is now maintained independently in
-[`IbuChibu/clutterbug`](https://github.com/IbuChibu/clutterbug). GitHub is the source of truth;
-changes do not sync back to the Lovable editor.
-
-New players start with Lady Tidy and an empty album. Demo mode includes two sample transformations
-and four companions. Each mode keeps its own progress and photographs in the browser.
+Clutterbug began in Lovable and is now maintained independently on
+[GitHub](https://github.com/IbuChibu/clutterbug).
 
 ## Documentation
 
