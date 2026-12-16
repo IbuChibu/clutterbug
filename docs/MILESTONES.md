@@ -402,8 +402,8 @@ Verification on 16 December 2026
   album photos after refresh, tap-to-compare, protected samples and both deletion previews.
   Removing only the test entries restored the original personal game (three missions, six
   photos, 430 XP, 13 bugs) and demo (two samples, 225 XP, four bugs).
-- The Render run preceded deployment of the fixes found during R4.4. Repeat the smoke test
-  after those changes reach Render.
+- Repeated the Render checks after `99522e4`. The personal bedroom run earned 175 XP at 93%
+  and the demo kitchen run earned 220 XP at 92%. Removing the test entries restored both games.
 
 Exit criteria:
 
@@ -416,18 +416,29 @@ Exit criteria:
 
 Goal: establish a clean engineering gate and simplify fragile error handling.
 
-- [ ] Resolve the remaining Fast Refresh and camera-stream cleanup warnings.
-- [ ] Replace deprecated `createServerFn().inputValidator()` calls with `validator()`.
-- [ ] Verify whether the global SSR error workaround is still needed with the current TanStack/Nitro
-      versions.
-- [ ] Replace process-wide last-error state and the global `console.error` override with
-      request-scoped handling where necessary.
-- [ ] Add coverage for provider failure, malformed Gemini output, SSR failures, camera dismissal,
-      and failed IndexedDB writes.
-- [ ] Add privacy-safe server diagnostics that never log images, data URLs, secrets, or sensitive
-      prompt content.
-- [ ] Review response security headers and document supported browsers, image limits, AI limits, and
-      expected failure behaviour.
+Completed locally on 16 December 2026. Deployment verification remains in R7.
+
+- [x] Separate hooks and metadata from component exports and release camera streams on dismissal,
+      delayed permission, navigation and playback failure. Fail lint on warnings.
+- [x] Move both server functions to `validator()` and share photo size and type checks.
+- [x] Reproduce the generic h3 500 on an asynchronous rejection with the installed TanStack stack.
+- [x] Remove process-wide error capture and the console override. Handle page failures by request.
+- [x] Cover provider failures, malformed output, SSR failures, camera dismissal and failed photo writes.
+- [x] Restrict server diagnostics to request IDs, fixed events and codes, and optional status.
+- [x] Review dynamic response headers and document browser targets, limits and recovery behaviour.
+
+Verification on the local production build
+
+- Lint reported zero warnings. All 121 tests in 10 files, TypeScript and the build passed.
+  The npm audit reported no vulnerabilities. Vite retains its client chunk size advisory.
+- All four routes and demo entry returned 200. Checked 404, HEAD, security headers, a cross-site
+  inspection rejection (403) and a same-origin missing-key response with caching disabled.
+- Injected three concurrent React render failures in memory. Each returned its own request ID,
+  a 500 retry page and matching diagnostics. The private test marker appeared in neither the
+  responses nor the logs.
+- At 390 × 844, a live Gemini bedroom mission earned 225 XP and five stars at 92% improvement.
+  Checked early finish, Bug Dex, reload, album comparison and the two separate demo samples.
+  No browser errors were recorded. Camera lifecycle checks used simulated devices.
 
 Exit criteria:
 

@@ -4,7 +4,7 @@ import { Pencil, Star, Settings, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { BugSprite } from "./sprites";
-import { useGame } from "./game-provider";
+import { useGame } from "./game-context";
 import { stats } from "@/lib/clutterbug/game";
 import { ErrorBox } from "./shared";
 const tabs = [

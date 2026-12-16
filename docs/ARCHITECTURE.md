@@ -78,8 +78,10 @@ provider. Product copy must not claim that photographs never leave the device.
 
 The browser sends multipart `FormData` to same-origin TanStack server functions in
 `src/lib/clutterbug/inspection.functions.ts`. These requests require no account or session token.
-`src/start.ts` applies CSRF protection to server functions. Server validation accepts JPEG, PNG,
-and WebP blobs up to 6 MB and checks their real file signatures before model submission.
+`src/start.ts` applies CSRF protection to server functions. The browser and both server functions
+share `validatePhoto` for non-empty JPEG, PNG and WebP files up to 6 MiB each. Before sending
+the image to Gemini, the server checks that the file signature matches the declared MIME type.
+Signature checking does not decode the image or guarantee that the file is a valid photograph.
 
 Mission generation returns a structured mission. Evaluation compares the before and after images,
 verifies the same space, evaluates each original objective by exact ID, and returns visible evidence
@@ -161,6 +163,23 @@ the catalogue. The save omits sample records, and players cannot delete them ind
   remain explicit and labelled as previously analysed.
 - Preserve CSRF protection on server functions.
 
-## Known baseline debt
+## Request handling and diagnostics
 
-- TanStack's `inputValidator()` use is deprecated in favour of `validator()`.
+The Node entry in `src/server.ts` generates a random ID for each dynamic request and returns it in
+`X-Request-ID`. Node's `AsyncLocalStorage` carries only that ID through the request. Server
+diagnostics use a fixed event and failure code, plus HTTP status when available. Never add raw
+exceptions, URLs, headers, provider responses, prompts or image data to those fields.
+
+TanStack Start can convert an asynchronous rejection into a generic h3 response. The request
+middleware catches application exceptions before h3 logs them. The React stream handler in
+`src/lib/render.server.ts` supplies a safe error callback and keeps TanStack's hydration and
+stream cleanup. The outer entry handles both throws and returned 5xx document responses.
+It never reads a response body to identify an error. Server function responses keep their wire
+format. A stream that has already sent headers cannot switch to the retry page.
+
+Dynamic responses restrict framing, embedded objects, base URLs, referrers, MIME sniffing and
+device permissions. Camera access remains available to the app's own origin. The content security
+policy leaves script and style loading unchanged for hydration and external fonts. Serialized
+server function results and 5xx responses use `Cache-Control: no-store`. Static files served
+directly by Nitro or the hosting edge bypass this entry. Review their headers and HTTPS policy
+separately when changing hosts.

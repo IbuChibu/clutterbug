@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { GameProvider, useGame } from "./game-provider";
+import { GameProvider } from "./game-provider";
+import { useGame } from "./game-context";
 import { addCompleted, freshGame, previewDeletion, type GameMode } from "@/lib/clutterbug/game";
 import { DEMO_RECOVERY_MISSION, DEMO_RECOVERY_EVALUATION } from "@/lib/clutterbug/demo-recovery";
 import { clearPhotos, deletePhotos } from "@/lib/clutterbug/photos";

@@ -3,9 +3,9 @@ import { useState } from "react";
 import { ArrowRight, Camera, Flag, Bug, Sparkles, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { useGame } from "@/components/clutterbug/game-provider";
+import { useGame } from "@/components/clutterbug/game-context";
 import { BugSprite, Garden } from "@/components/clutterbug/sprites";
-import { XPBar, MissionDetails, pageMeta } from "@/components/clutterbug/shared";
+import { XPBar, MissionDetails } from "@/components/clutterbug/shared";
 import { AlbumCard } from "@/components/clutterbug/album-card";
 import {
   BUGS,
@@ -14,6 +14,8 @@ import {
   unlockProgress,
   type CompletedMission,
 } from "@/lib/clutterbug/game";
+import { pageMeta } from "@/lib/page-meta";
+
 export const Route = createFileRoute("/")({
   head: () =>
     pageMeta(

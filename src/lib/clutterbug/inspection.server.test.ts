@@ -1,10 +1,10 @@
 // @vitest-environment node
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { isRecoverableInspectionFailure } from "./api";
 import { DEMO_RECOVERY_MISSION as mission } from "./demo-recovery";
 import { inspectWithGemini } from "./gemini.server";
-import { evaluateInspection } from "./inspection.server";
+import { evaluateInspection, generateInspection } from "./inspection.server";
 
 vi.mock("./gemini.server", () => ({ inspectWithGemini: vi.fn() }));
 
@@ -28,6 +28,33 @@ function evaluate(changes: Partial<typeof report>) {
 }
 
 describe("Inspection evidence before rewards", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each(["mission", "evaluation"])(
+    "keeps malformed %s data out of errors and diagnostics",
+    async (operation) => {
+      const log = vi.spyOn(console, "error").mockImplementation(() => {});
+      vi.mocked(inspectWithGemini).mockResolvedValueOnce({
+        ...report,
+        ...mission,
+        is_tidyable_space: true,
+        difficulty_rating: 99,
+        objectives_evaluation: [{ ...objectives[0], status: "private photo content" }],
+      });
+      const result =
+        operation === "mission"
+          ? generateInspection(new Blob())
+          : evaluateInspection(mission, new Blob(), new Blob());
+      await expect(result).rejects.toThrow("unusable result");
+      await expect(result).rejects.toSatisfy(
+        (error: unknown) => !isRecoverableInspectionFailure(error),
+      );
+      expect(log.mock.calls).toEqual([
+        ["Clutterbug", { requestId: undefined, event: "inspection", code: `invalid_${operation}` }],
+      ]);
+    },
+  );
+
   it.each([
     ["missing", objectives.slice(1)],
     ["duplicate", [...objectives.slice(1), objectives[1]!]],

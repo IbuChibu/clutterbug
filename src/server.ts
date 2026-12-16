@@ -1,64 +1,60 @@
-import "./lib/error-capture";
-
-import { consumeLastCapturedError } from "./lib/error-capture";
+import type { ServerEntry } from "@tanstack/react-start/server-entry";
+import { reportFailure, requestId } from "./lib/diagnostics.server";
 import { renderErrorPage } from "./lib/error-page";
 
-type ServerEntry = {
-  fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
-};
-
-let serverEntryPromise: Promise<ServerEntry> | undefined;
-
-async function getServerEntry(): Promise<ServerEntry> {
-  if (!serverEntryPromise) {
-    serverEntryPromise = import("@tanstack/react-start/server-entry").then(
-      (m) => (m.default ?? m) as ServerEntry,
-    );
+function secureResponse(response: Response, id: string) {
+  // Redirects can have immutable headers. Keep the original stream and cookies intact.
+  const headers = new Headers(response.headers);
+  headers.set("X-Request-ID", id);
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Referrer-Policy", "same-origin");
+  headers.set("Permissions-Policy", "camera=(self), microphone=(), geolocation=()");
+  headers.set("X-Frame-Options", "DENY");
+  headers.append(
+    "Content-Security-Policy",
+    "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+  );
+  if (response.status >= 500 || response.headers.has("x-tss-serialized")) {
+    headers.set("Cache-Control", "no-store");
   }
-  return serverEntryPromise;
-}
-
-// h3 swallows in-handler throws into a normal 500 Response with body
-// {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
-async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
-  if (response.status < 500) return response;
-  const contentType = response.headers.get("content-type") ?? "";
-  if (!contentType.includes("application/json")) return response;
-
-  const body = await response.clone().text();
-  if (!isH3SwallowedErrorBody(body)) return response;
-
-  console.error(consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`));
-  return new Response(renderErrorPage(), {
-    status: 500,
-    headers: { "content-type": "text/html; charset=utf-8" },
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
   });
 }
 
-function isH3SwallowedErrorBody(body: string): boolean {
-  try {
-    const payload = JSON.parse(body) as { unhandled?: unknown; message?: unknown };
-    return payload.unhandled === true && payload.message === "HTTPError";
-  } catch {
-    return false;
-  }
-}
-
-// Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
-// CompressionStream) or set content-encoding here or in a server route: the body gets encoded
-// twice and renders garbled.
 export default {
-  async fetch(request: Request, env: unknown, ctx: unknown) {
-    try {
-      const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
-    } catch (error) {
-      console.error(error);
-      return new Response(renderErrorPage(), {
-        status: 500,
-        headers: { "content-type": "text/html; charset=utf-8" },
-      });
-    }
+  fetch(request, options) {
+    const id = crypto.randomUUID();
+    return requestId.run(id, async () => {
+      let response: Response;
+      let code: "exception" | "response" = "response";
+      try {
+        const { render } = await import("./lib/render.server");
+        response = await render(request, options);
+      } catch (error) {
+        code = "exception";
+        response = error instanceof Response ? error : new Response(null, { status: 500 });
+      }
+
+      if (response.status >= 500) {
+        const accept = request.headers.get("accept") ?? "*/*";
+        const page =
+          (request.method === "GET" || request.method === "HEAD") &&
+          !request.headers.has("x-tsr-serverfn") &&
+          (accept === "*/*" || accept.includes("text/html"));
+        reportFailure({ event: page ? "page" : "request", code, status: response.status });
+        // h3 can turn a rejected render into an opaque 500. Never inspect or buffer RPC bodies.
+        if (page) {
+          void response.body?.cancel().catch(() => {});
+          response = new Response(request.method === "HEAD" ? null : renderErrorPage(), {
+            status: response.status,
+            headers: { "content-type": "text/html; charset=utf-8" },
+          });
+        }
+      }
+      return secureResponse(response, id);
+    });
   },
-};
+} satisfies ServerEntry;

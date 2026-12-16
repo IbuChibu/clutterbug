@@ -29,7 +29,9 @@ that the other game's name, draft and album survive each reset.
 ```bash
 bun run dev       # local development server
 bun run test      # Vitest suite
-bun run lint      # ESLint and Prettier checks
+bun run lint      # ESLint and Prettier checks, including zero warnings
+npx tsc --noEmit  # TypeScript checks
+npm audit         # dependency advisories for the npm lockfile
 bun run build     # Nitro production build for Node
 bun run preview   # preview a completed build
 ```
@@ -60,16 +62,29 @@ the environment to be provided by the host. Configure Render using the service's
 Do not manually edit `src/routeTree.gen.ts` or other files marked as automatically generated.
 Route conventions are documented in `src/routes/README.md`.
 
-## Baseline verification
+## Browser support and limits
 
-Verified locally on 16 December 2026 during R4.4:
+Target current Chrome, Edge, Firefox and Safari, including Chrome on Android and Safari on iOS.
+Use HTTPS or localhost with JavaScript, localStorage, IndexedDB and Web Crypto enabled. Storage
+is specific to the browser profile and origin. Private browsing may restrict or discard it.
+These are support targets. See the R5 verification record for the environments actually tested.
 
-- `npm ci --dry-run`, `npx tsc --noEmit` and `npm run build` passed.
-- `npm run test` passed all 103 tests across 9 files. Photo tests use `fake-indexeddb` to
-  abort transactions without touching a browser profile.
-- `npm audit` reported zero vulnerabilities.
-- `npm run lint` passed with three Fast Refresh warnings and one camera cleanup warning.
-  See R5 in `docs/MILESTONES.md` for the remaining lint and server function deprecation work.
+| Operation | Limit or expected behaviour |
+| --- | --- |
+| Camera | Requires permission and `getUserMedia`. Audio is disabled. Closing the dialog or switching to upload stops the stream. Upload remains available if access fails. |
+| Upload | Non-empty JPEG, PNG or WebP up to 6 MiB (6,291,456 bytes) per photo. Convert HEIC first. Use a smaller image if needed. |
+| Inspection | Generation sends one photo. Scoring sends both photos and up to 20,000 characters of mission JSON. The SDK request timeout is 45 seconds and the output limit is 5,000 tokens. Automatic continuation is off. |
+| Availability | Gemini quotas depend on the configured project and model. An outage, rejection, timeout or invalid report awards no progress. Retry the saved draft. Only demo mode offers explicit recovery for a matching rehearsed pair or before photo after a recoverable outage. |
+| Storage failure | A failed photo write cannot advance the quest. Allow storage or free space and retry. A failed save load blocks automatic overwrites. Avoid clearing browser data to fix a load error. |
+| Page failure | A failed page render before headers are sent shows a retry page. For server diagnosis, match the response's `X-Request-ID` with the server log. Keep photos, prompts and secrets out of bug reports. |
+
+## Local verification
+
+On 16 December 2026, R5 passed lint with zero warnings, TypeScript, all 121 tests in 10 files,
+`npm audit` with zero vulnerabilities and the production build. Vite still flags the main client
+chunk at about 510 kB before compression. The camera tests use simulated media devices and the
+storage tests use `fake-indexeddb`. The mobile-width smoke test used a real Gemini request for
+each inspection with the public bedroom photos.
 
 ## Render target
 

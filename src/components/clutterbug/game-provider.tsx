@@ -1,28 +1,15 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   freshGame,
   type GameMode,
   addCompleted,
   previewDeletion,
   type GameState,
-  type Draft,
-  type CompletedMission,
 } from "@/lib/clutterbug/game";
 import { clearPhotos, deletePhotos } from "@/lib/clutterbug/photos";
 import { clearGame, loadGame, saveGame } from "@/lib/clutterbug/saves";
-interface GameContextValue {
-  mode: GameMode;
-  loadFailed: boolean;
-  state: GameState;
-  ready: boolean;
-  storageError: string;
-  setName: (name: string) => void;
-  saveDraft: (draft: Draft | null) => void;
-  finish: (record: CompletedMission) => void;
-  remove: (id: string) => Promise<void>;
-  clearLocalData: () => Promise<void>;
-}
-const GameContext = createContext<GameContextValue | null>(null);
+import { GameContext } from "./game-context";
+
 export function GameProvider({ mode, children }: { mode: GameMode; children: ReactNode }) {
   const [state, setState] = useState<GameState>(() => freshGame(mode));
   const current = useRef(state);
@@ -119,9 +106,4 @@ export function GameProvider({ mode, children }: { mode: GameMode; children: Rea
       {children}
     </GameContext.Provider>
   );
-}
-export function useGame() {
-  const value = useContext(GameContext);
-  if (!value) throw new Error("Game provider is required");
-  return value;
 }

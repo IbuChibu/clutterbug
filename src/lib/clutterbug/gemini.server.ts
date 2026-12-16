@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import type { GenerateContentParameters } from "@google/genai";
+import { reportFailure, type InspectionFailure } from "../diagnostics.server";
 
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const SYSTEM_INSTRUCTION =
@@ -21,7 +22,7 @@ interface GeminiInspectionOptions {
 
 class InspectionProviderError extends Error {
   constructor(
-    readonly code: string,
+    readonly code: InspectionFailure | "invalid_image",
     message: string,
   ) {
     super(message);
@@ -40,9 +41,13 @@ function createGenerator(apiKey: string): GenerateContent {
 
 async function imagePart(photo: Blob) {
   const bytes = new Uint8Array(await photo.arrayBuffer());
-  const jpeg = bytes[0] === 255 && bytes[1] === 216;
-  const png = bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71;
+  const jpeg =
+    photo.type === "image/jpeg" && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
+  const png =
+    photo.type === "image/png" &&
+    [137, 80, 78, 71, 13, 10, 26, 10].every((byte, i) => bytes[i] === byte);
   const webp =
+    photo.type === "image/webp" &&
     new TextDecoder().decode(bytes.slice(0, 4)) === "RIFF" &&
     new TextDecoder().decode(bytes.slice(8, 12)) === "WEBP";
 
@@ -59,7 +64,7 @@ async function imagePart(photo: Blob) {
   return {
     inlineData: {
       data: btoa(binary),
-      mimeType: jpeg ? "image/jpeg" : png ? "image/png" : "image/webp",
+      mimeType: photo.type,
     },
   };
 }
@@ -74,14 +79,8 @@ function nameOf(error: unknown): string {
   return typeof error.name === "string" ? error.name : "UnknownError";
 }
 
-function providerFailure(error: unknown, model: string): InspectionProviderError {
+function providerFailure(error: unknown): InspectionProviderError {
   const status = statusOf(error);
-  console.error("Clutterbug Gemini inspection failure", {
-    provider: "gemini",
-    model,
-    status,
-    name: nameOf(error),
-  });
 
   if (status === 401 || status === 403)
     return new InspectionProviderError(
@@ -127,16 +126,14 @@ export async function inspectWithGemini(
 ): Promise<unknown> {
   const apiKey = options.apiKey ?? readServerEnvironment("GEMINI_API_KEY");
   const model = options.model ?? readServerEnvironment("GEMINI_MODEL") ?? DEFAULT_MODEL;
-  if (!options.generateContent && !apiKey)
-    throw new InspectionProviderError(
-      "missing_credentials",
-      "Photo analysis is unavailable right now. Your quest is saved on this device. Please try again later.",
-    );
-
-  const generateContent = options.generateContent ?? createGenerator(apiKey!);
-  const parts = [{ text: prompt }, ...(await Promise.all(photos.map(imagePart)))];
-
   try {
+    if (!options.generateContent && !apiKey)
+      throw new InspectionProviderError(
+        "missing_credentials",
+        "Photo analysis is unavailable right now. Your quest is saved on this device. Please try again later.",
+      );
+    const generateContent = options.generateContent ?? createGenerator(apiKey!);
+    const parts = [{ text: prompt }, ...(await Promise.all(photos.map(imagePart)))];
     const response = await generateContent({
       model,
       contents: [{ role: "user", parts }],
@@ -164,7 +161,9 @@ export async function inspectWithGemini(
       );
     }
   } catch (error) {
-    if (error instanceof InspectionProviderError) throw error;
-    throw providerFailure(error, model);
+    const failure = error instanceof InspectionProviderError ? error : providerFailure(error);
+    if (failure.code !== "invalid_image")
+      reportFailure({ event: "inspection", code: failure.code });
+    throw failure;
   }
 }

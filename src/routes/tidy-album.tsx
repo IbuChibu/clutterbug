@@ -3,17 +3,13 @@ import { useMemo, useState } from "react";
 import { Trash2, Images } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { useGame } from "@/components/clutterbug/game-provider";
+import { useGame } from "@/components/clutterbug/game-context";
 import { AlbumCard } from "@/components/clutterbug/album-card";
 import { BugSprite } from "@/components/clutterbug/sprites";
-import {
-  MissionDetails,
-  PageHeading,
-  ErrorBox,
-  Photo,
-  pageMeta,
-} from "@/components/clutterbug/shared";
+import { MissionDetails, PageHeading, ErrorBox, Photo } from "@/components/clutterbug/shared";
 import { previewDeletion, type CompletedMission } from "@/lib/clutterbug/game";
+import { pageMeta } from "@/lib/page-meta";
+
 export const Route = createFileRoute("/tidy-album")({
   head: () =>
     pageMeta(

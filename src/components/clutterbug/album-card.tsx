@@ -2,7 +2,8 @@ import { useState } from "react";
 import { History, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BugSprite } from "./sprites";
-import { Stars, usePhoto } from "./shared";
+import { Stars } from "./shared";
+import { usePhoto } from "@/components/clutterbug/use-photo";
 import type { CompletedMission } from "@/lib/clutterbug/game";
 export function AlbumCard({
   record,

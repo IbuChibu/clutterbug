@@ -5,8 +5,9 @@ import { BookOpen, Camera, CheckCircle2, Clock, Flag, Images, Trash2, Upload } f
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { BugSprite } from "@/components/clutterbug/sprites";
-import { useGame } from "@/components/clutterbug/game-provider";
-import { ErrorBox, PrivacyNote, Stars, usePhoto, pageMeta } from "@/components/clutterbug/shared";
+import { useGame } from "@/components/clutterbug/game-context";
+import { ErrorBox, PrivacyNote, Stars } from "@/components/clutterbug/shared";
+import { usePhoto } from "@/components/clutterbug/use-photo";
 import {
   generateMission,
   evaluateMission,
@@ -14,6 +15,7 @@ import {
 } from "@/lib/clutterbug/api";
 import { generateMissionFn, evaluateMissionFn } from "@/lib/clutterbug/inspection.functions";
 import { getPhoto, savePhoto, deletePhotos } from "@/lib/clutterbug/photos";
+import { validatePhoto } from "@/lib/clutterbug/schemas";
 import { BUGS, stats, type Draft } from "@/lib/clutterbug/game";
 import {
   DEMO_RECOVERY_EVALUATION,
@@ -22,6 +24,7 @@ import {
   matchesDemoMission,
   matchesDemoPair,
 } from "@/lib/clutterbug/demo-recovery";
+import { pageMeta } from "@/lib/page-meta";
 
 export const Route = createFileRoute("/missions")({
   head: () =>
@@ -89,15 +92,9 @@ function Missions() {
     const side = photoTarget.current;
     setError("");
     setRecovery(null);
-    if (
-      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-      file.size > 6 * 1024 * 1024
-    ) {
-      setError("Choose a JPEG, PNG, or WebP photograph smaller than 6 MB.");
-      return;
-    }
     setSaving(true);
     try {
+      validatePhoto(file);
       const current: Draft = draft ?? { id: crypto.randomUUID(), stage: "upload", checked: [] };
       await savePhoto(mode, current.id, side, file);
       if (!draft) {
@@ -621,39 +618,43 @@ function CameraCapture({
   onUpload: () => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
-  const stream = useRef<MediaStream | null>(null);
   const [cameraError, setCameraError] = useState("");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
+    let stream: MediaStream | undefined;
+    let preview: HTMLVideoElement | null = null;
     setCameraError("");
     setReady(false);
+
+    function releaseCamera() {
+      stream?.getTracks().forEach((track) => track.stop());
+      if (preview && preview.srcObject === stream) preview.srcObject = null;
+      stream = undefined;
+    }
 
     async function startCamera() {
       try {
         if (!navigator.mediaDevices?.getUserMedia) {
           throw new Error("Camera access is not supported by this browser.");
         }
-        const nextStream = await navigator.mediaDevices.getUserMedia({
+        stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
           video: { facingMode: { ideal: "environment" } },
         });
-        if (cancelled) {
-          nextStream.getTracks().forEach((track) => track.stop());
-          return;
-        }
-        stream.current = nextStream;
-        if (video.current) {
-          video.current.srcObject = nextStream;
-          await video.current.play();
-        }
+        if (cancelled) return releaseCamera();
+        preview = video.current;
+        if (!preview) throw new Error("The camera preview could not be opened.");
+        preview.srcObject = stream;
+        await preview.play();
       } catch (cause) {
+        releaseCamera();
         if (!cancelled) {
           setCameraError(
             cause instanceof DOMException && cause.name === "NotAllowedError"
-              ? "Camera permission was blocked. Allow camera access in Chrome, or upload a photo instead."
+              ? "Camera permission was blocked. Allow camera access in your browser, or upload a photo instead."
               : cause instanceof Error
                 ? cause.message
                 : "This camera could not be opened.",
@@ -665,21 +666,22 @@ function CameraCapture({
     void startCamera();
     return () => {
       cancelled = true;
-      stream.current?.getTracks().forEach((track) => track.stop());
-      stream.current = null;
-      if (video.current) video.current.srcObject = null;
+      releaseCamera();
     };
   }, [open]);
 
   function takePhoto() {
     const source = video.current;
-    if (!source || !source.videoWidth || !source.videoHeight) return;
+    const captureStream = source?.srcObject;
+    if (!source || !captureStream || !source.videoWidth || !source.videoHeight) return;
     const canvas = document.createElement("canvas");
     canvas.width = source.videoWidth;
     canvas.height = source.videoHeight;
     canvas.getContext("2d")?.drawImage(source, 0, 0);
     canvas.toBlob(
       (blob) => {
+        // Encoding can finish after the player closes or reopens the camera.
+        if (source.srcObject !== captureStream) return;
         if (!blob) {
           setCameraError("The photo could not be captured. Please try again.");
           return;

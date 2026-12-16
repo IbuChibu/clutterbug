@@ -1,4 +1,17 @@
 import { z } from "zod";
+
+export function validatePhoto(value: unknown): Blob {
+  if (
+    !(value instanceof Blob) ||
+    value.size === 0 ||
+    value.size > 6 * 1024 * 1024 ||
+    !["image/jpeg", "image/png", "image/webp"].includes(value.type)
+  ) {
+    throw new Error("Choose a non-empty JPEG, PNG, or WebP photograph up to 6 MiB.");
+  }
+  return value;
+}
+
 const score = z.number().min(0).max(100);
 const xp = z.number().int().min(0).max(10000);
 export const missionSchema = z.object({

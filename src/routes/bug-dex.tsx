@@ -4,10 +4,12 @@ import { Bug, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/hover-card";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { useGame } from "@/components/clutterbug/game-provider";
+import { useGame } from "@/components/clutterbug/game-context";
 import { BugSprite } from "@/components/clutterbug/sprites";
-import { PageHeading, XPBar, pageMeta } from "@/components/clutterbug/shared";
+import { PageHeading, XPBar } from "@/components/clutterbug/shared";
 import { BUGS, discoveredBugs, unlockProgress } from "@/lib/clutterbug/game";
+import { pageMeta } from "@/lib/page-meta";
+
 export const Route = createFileRoute("/bug-dex")({
   head: () =>
     pageMeta(
