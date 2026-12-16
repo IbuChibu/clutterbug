@@ -1,15 +1,17 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  FRESH_GAME,
-  addMissingStarterMissions,
+  freshGame,
+  type GameMode,
   addCompleted,
   type GameState,
   type Draft,
   type CompletedMission,
 } from "@/lib/clutterbug/game";
 import { clearPhotos, deletePhotos } from "@/lib/clutterbug/photos";
-const KEY = "clutterbug-save-v1";
+import { clearGame, loadGame, saveGame } from "@/lib/clutterbug/saves";
 interface GameContextValue {
+  mode: GameMode;
+  loadFailed: boolean;
   state: GameState;
   ready: boolean;
   storageError: string;
@@ -20,45 +22,45 @@ interface GameContextValue {
   clearLocalData: () => Promise<void>;
 }
 const GameContext = createContext<GameContextValue | null>(null);
-export function GameProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<GameState>(FRESH_GAME);
+export function GameProvider({ mode, children }: { mode: GameMode; children: ReactNode }) {
+  const [state, setState] = useState<GameState>(() => freshGame(mode));
+  const current = useRef(state);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const [storageError, setStorageError] = useState("");
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) {
-        const saved = JSON.parse(raw) as GameState;
-        if (typeof saved.name !== "string" || !Array.isArray(saved.missions)) throw new Error();
-        const hydrated = addMissingStarterMissions(saved);
-        setState(hydrated);
-        if (hydrated !== saved) localStorage.setItem(KEY, JSON.stringify(hydrated));
-      }
+      current.current = loadGame(mode);
+      setState(current.current);
+      setLoadFailed(false);
+      setStorageError("");
     } catch {
+      setLoadFailed(true);
       setStorageError(
-        "Your saved game couldn’t be opened. Please check that this browser allows local storage.",
+        "Your saved game couldn’t be opened. Your data has been kept. Check browser storage and reload to try again.",
       );
     }
     setReady(true);
-  }, []);
+  }, [mode]);
   const update = (fn: (current: GameState) => GameState) => {
-    setState((current) => {
-      const next = fn(current);
-      try {
-        localStorage.setItem(KEY, JSON.stringify(next));
-        setStorageError("");
-        return next;
-      } catch {
-        setStorageError(
-          "Your game couldn’t be saved. Your device storage may be full. Free some space and try again.",
-        );
-        return current;
-      }
-    });
+    if (!ready || loadFailed) return;
+    const next = fn(current.current);
+    try {
+      saveGame(mode, next);
+      current.current = next;
+      setState(next);
+      setStorageError("");
+    } catch {
+      setStorageError(
+        "Your game couldn’t be saved. Your device storage may be full. Free some space and try again.",
+      );
+    }
   };
   return (
     <GameContext.Provider
       value={{
+        mode,
+        loadFailed,
         state,
         ready,
         storageError,
@@ -67,13 +69,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
         saveDraft: (draft) => update((s) => ({ ...s, draft })),
         finish: (record) => update((s) => addCompleted(s, record)),
         remove: async (id) => {
-          await deletePhotos(id);
+          await deletePhotos(mode, id);
           update((s) => ({ ...s, missions: s.missions.filter((m) => m.id !== id) }));
         },
         clearLocalData: async () => {
-          await clearPhotos();
-          localStorage.removeItem(KEY);
-          setState({ ...FRESH_GAME, missions: [...FRESH_GAME.missions] });
+          await clearPhotos(mode);
+          clearGame(mode);
+          current.current = freshGame(mode);
+          setState(current.current);
+          setLoadFailed(false);
           setStorageError("");
         },
       }}

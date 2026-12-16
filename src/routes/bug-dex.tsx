@@ -178,14 +178,13 @@ function BugDex() {
               {ids.has(bug.id) ? (
                 <>
                   <p className="text-muted-foreground leading-relaxed">{bug.personality}</p>
-                  <p className="text-xs">
-                    Discovered{" "}
-                    {mission
-                      ? new Date(mission.completedAt).toLocaleDateString()
-                      : "on your tidy adventures"}
-                    <br />
-                    {mission?.mission.mission_name}
-                  </p>
+                  {mission && (
+                    <p className="text-xs">
+                      Discovered {new Date(mission.completedAt).toLocaleDateString()}
+                      <br />
+                      {mission.mission.mission_name}
+                    </p>
+                  )}
                 </>
               ) : (
                 <>

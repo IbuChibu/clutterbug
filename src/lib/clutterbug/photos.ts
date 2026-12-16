@@ -1,6 +1,9 @@
-function database(): Promise<IDBDatabase> {
+import type { GameMode } from "./game";
+
+function database(mode: GameMode): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("clutterbug-photos", 1);
+    const name = mode === "demo" ? "clutterbug-demo-photos" : "clutterbug-photos";
+    const request = indexedDB.open(name, 1);
     request.onupgradeneeded = () => request.result.createObjectStore("photos");
     request.onsuccess = () => resolve(request.result);
     request.onerror = () =>
@@ -9,22 +12,26 @@ function database(): Promise<IDBDatabase> {
       );
   });
 }
-export async function savePhoto(id: string, side: "before" | "after", photo: Blob) {
-  const db = await database();
+export async function savePhoto(mode: GameMode, id: string, side: "before" | "after", photo: Blob) {
+  const db = await database(mode);
   try {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction("photos", "readwrite");
       tx.objectStore("photos").put(photo, `${id}:${side}`);
       tx.oncomplete = () => resolve();
-      tx.onerror = () =>
+      tx.onerror = tx.onabort = () =>
         reject(new Error("Your photo couldn’t be saved. Your device storage may be full."));
     });
   } finally {
     db.close();
   }
 }
-export async function getPhoto(id: string, side: "before" | "after"): Promise<Blob | undefined> {
-  const db = await database();
+export async function getPhoto(
+  mode: GameMode,
+  id: string,
+  side: "before" | "after",
+): Promise<Blob | undefined> {
+  const db = await database(mode);
   try {
     return await new Promise<Blob | undefined>((resolve, reject) => {
       const r = db.transaction("photos").objectStore("photos").get(`${id}:${side}`);
@@ -35,21 +42,22 @@ export async function getPhoto(id: string, side: "before" | "after"): Promise<Bl
     db.close();
   }
 }
-export async function deletePhotos(id: string) {
-  const db = await database();
+export async function deletePhotos(mode: GameMode, id: string) {
+  const db = await database(mode);
   try {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction("photos", "readwrite");
       for (const side of ["before", "after"]) tx.objectStore("photos").delete(`${id}:${side}`);
       tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(new Error("Photos couldn’t be removed. Please try again."));
+      tx.onerror = tx.onabort = () =>
+        reject(new Error("Photos couldn’t be removed. Please try again."));
     });
   } finally {
     db.close();
   }
 }
-export async function clearPhotos() {
-  const db = await database();
+export async function clearPhotos(mode: GameMode) {
+  const db = await database(mode);
   try {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction("photos", "readwrite");

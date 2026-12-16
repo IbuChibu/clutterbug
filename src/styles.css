@@ -509,12 +509,6 @@
   height: 48px;
   flex-shrink: 0;
 }
-.home-companion.undiscovered {
-  color: var(--muted-foreground);
-}
-.home-companion.undiscovered .bug-sprite {
-  opacity: 0.25;
-}
 .home-next-friend {
   width: 100%;
   height: auto;
@@ -867,18 +861,6 @@
   font-size: 13px;
   color: var(--muted-foreground);
   margin: 0;
-}
-.photo-stack {
-  width: 67px;
-  height: 75px;
-  border: 2px solid var(--border);
-  background: var(--card);
-  padding: 7px;
-  transform: rotate(-8deg);
-  box-shadow: 6px 5px 0 var(--muted);
-  display: grid;
-  place-items: center;
-  color: var(--leaf);
 }
 .footer {
   border-top: 1px solid var(--border);
@@ -2224,6 +2206,17 @@
   .home-mini-stats {
     font-size: 11px;
     gap: 6px;
+  }
+}
+
+@media (max-width: 374px) {
+  .nav-tab {
+    flex-direction: column;
+    padding: 0;
+  }
+  .album-empty .pixel-button {
+    padding: 0 12px;
+    font-size: 17px;
   }
 }
 

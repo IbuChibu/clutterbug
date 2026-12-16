@@ -9,8 +9,8 @@ planned item is not current behaviour until its milestone is completed and verif
 Browser
 ├── React/TanStack Router UI
 ├── GameProvider
-│   └── localStorage: clutterbug-save-v1
-├── IndexedDB: clutterbug-photos
+│   └── localStorage: clutterbug-save-v2 or clutterbug-demo-save-v2
+├── IndexedDB: clutterbug-photos or clutterbug-demo-photos
 │   └── <missionId>:before / <missionId>:after blobs
 └── same-origin TanStack server functions
     └── server-only photographic inspection provider
@@ -31,7 +31,9 @@ action at a time.
 
 ### Game metadata
 
-`src/components/clutterbug/game-provider.tsx` owns the `clutterbug-save-v1` localStorage record:
+The root route selects demo mode only for `?demo=true` and retains it across navigation.
+The root game provider owns the active game. Its localStorage record includes a version,
+the selected mode and these fields:
 
 ```ts
 interface GameState {
@@ -45,16 +47,20 @@ Completed missions contain the original mission, validated evaluation, completio
 seconds, and bug IDs first discovered by that mission. Drafts retain the current stage, generated
 mission, checked task IDs, and timer information.
 
-The current save loader performs shallow validation. Versioned parsing and migration remain planned
-work.
+`src/lib/clutterbug/saves.ts` validates stored records with Zod, checks objective rewards and
+rebuilds discoveries in mission order. Only personal mode reads `clutterbug-save-v1`, and only
+when its v2 save is missing. Migration removes sample records, preserves IDs and writes v2 before
+removing v1. A read, validation or migration failure blocks automatic writes and offers a retry.
+Previously completed desk recoveries retain their source marker.
 
 ### Photographs
 
-`src/lib/clutterbug/photos.ts` stores blobs in IndexedDB database `clutterbug-photos`, object store
-`photos`, version `1`. Keys are `<missionId>:before` and `<missionId>:after`.
+`src/lib/clutterbug/photos.ts` uses the existing `clutterbug-photos` IndexedDB database for
+personal games and `clutterbug-demo-photos` for demos. Both use object store `photos`, version
+`1`. The keys `<missionId>:before` and `<missionId>:after` survive migration without copying blobs.
 
-Deleting a mission deletes both associated blobs. Clearing local data clears the entire photo store
-before removing Clutterbug's localStorage key; unrelated browser storage is preserved.
+Deleting a mission deletes both associated blobs. A reset clears the active game's entire photo
+store before removing its metadata. The other game and unrelated browser data remain intact.
 
 Photographs are local at rest but leave the device temporarily when submitted to the configured AI
 provider. Product copy must not claim that photographs never leave the device.
@@ -112,6 +118,7 @@ names and rules and must not be used as implementation truth.
 
 ## Demo fallback
 
+Only demo mode offers recovery. The personal game keeps the draft and offers a retry.
 The presentation uses a fixed desk before/after pair. The repository stores a schema-validated
 mission and evaluation keyed by cryptographic digests of the exact image bytes.
 
@@ -129,13 +136,10 @@ Cached results are a continuity mechanism for a rehearsed demonstration, not fab
 
 ## Seeded starter history
 
-For the demo release, a fresh game receives deterministic bedroom and kitchen island starter
-stories. Their user-supplied before/after images are bundled as optimized assets, each record is
-marked `sample`, and together they unlock Lady Tidy, Laundry Moth, Crumb Ant, and Cosy Caterpillar
-without invoking Gemini. Sample records cannot be deleted individually. A live or explicitly
-recovered desk mission is appended normally and becomes the newest record.
-
-The seed mechanism must remain removable so a future public release can begin empty.
+Lady Tidy is always available. A new personal game has an empty album and zero XP.
+Demo mode adds the bedroom and kitchen island examples from the bundled catalogue on load.
+These labelled records contribute 225 demo XP and three more bugs. Their photo URLs come from
+the catalogue. The save omits sample records, and players cannot delete them individually.
 
 ## Security and privacy invariants
 
@@ -149,7 +153,6 @@ The seed mechanism must remain removable so a future public release can begin em
 
 ## Known baseline debt
 
-- Stored game state needs versioned validation and migration.
 - Deleting a historical mission can leave stale `record.bugs` presentation in remaining album
   entries even though Bug Dex progress recalculates dynamically.
 - TanStack's `inputValidator()` use is deprecated in favour of `validator()`.

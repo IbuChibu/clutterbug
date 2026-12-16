@@ -60,6 +60,7 @@ export interface GameState {
   missions: CompletedMission[];
   draft: Draft | null;
 }
+export type GameMode = "normal" | "demo";
 export const STARTER_MISSIONS: CompletedMission[] = [
   {
     id: "sample-bedroom-reset",
@@ -125,7 +126,7 @@ export const STARTER_MISSIONS: CompletedMission[] = [
     },
     completedAt: "2026-11-22T12:00:00.000Z",
     elapsedSeconds: 720,
-    bugs: [1, 4, 10],
+    bugs: [4, 10],
   },
   {
     id: "sample-kitchen-reset",
@@ -206,14 +207,12 @@ export const STARTER_MISSIONS: CompletedMission[] = [
 
 export const FRESH_GAME: GameState = {
   name: "Tidy Explorer",
-  missions: STARTER_MISSIONS,
+  missions: [],
   draft: null,
 };
 
-export function addMissingStarterMissions(state: GameState): GameState {
-  const existingIds = new Set(state.missions.map((mission) => mission.id));
-  const missing = STARTER_MISSIONS.filter((mission) => !existingIds.has(mission.id));
-  return missing.length === 0 ? state : { ...state, missions: [...missing, ...state.missions] };
+export function freshGame(mode: GameMode): GameState {
+  return { ...FRESH_GAME, missions: mode === "demo" ? [...STARTER_MISSIONS] : [] };
 }
 
 export const LEVEL_THRESHOLDS = [0, 250, 600, 1000, 1500, 2250, 3250, 5000, 7500, 10000] as const;
@@ -235,7 +234,7 @@ export const BUGS: {
     id: 1,
     name: "Lady Tidy",
     rarity: "common",
-    condition: "Complete your first mission.",
+    condition: "Your welcome companion from the start.",
     personality:
       "A little lady with a big heart. She believes every fresh start deserves a happy dance.",
     target: 1,
@@ -423,6 +422,7 @@ export function unlockProgress(id: number, missions: CompletedMission[]): number
   const has = (fn: (m: CompletedMission) => boolean) => (ms.some(fn) ? 1 : 0);
   switch (id) {
     case 1:
+      return 1;
     case 7:
     case 18:
       return s.count;

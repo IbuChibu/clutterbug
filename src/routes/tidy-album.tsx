@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Camera, Trash2, Images } from "lucide-react";
+import { Trash2, Images } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useGame } from "@/components/clutterbug/game-provider";
 import { AlbumCard } from "@/components/clutterbug/album-card";
+import { BugSprite } from "@/components/clutterbug/sprites";
 import { MissionDetails, PageHeading, ErrorBox, pageMeta } from "@/components/clutterbug/shared";
 import type { CompletedMission } from "@/lib/clutterbug/game";
 export const Route = createFileRoute("/tidy-album")({
@@ -23,6 +24,34 @@ function TidyAlbum() {
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const heading = (
+    <PageHeading
+      title="Your Tidy Album"
+      description="A collection of fresh starts, little victories, and spaces to be proud of."
+    />
+  );
+  if (!state.missions.length) {
+    return (
+      <>
+        {heading}
+        <div className="album-empty min-h-80 my-8">
+          <div className="size-20">
+            <BugSprite />
+          </div>
+          <div>
+            <h3>A fresh page for your first fresh start.</h3>
+            <p>Your before-and-after moments will find a home here.</p>
+            <Button variant="pixel" className="mt-6" asChild>
+              <Link to="/missions">
+                {state.draft ? "Continue mission" : "Start your first mission"}
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </>
+    );
+  }
+  const sampleCount = state.missions.filter((m) => m.source === "sample").length;
   const spaces = [...new Set(state.missions.map((m) => m.mission.space_type))];
   const visible = state.missions
     .filter((m) => space === "all" || m.mission.space_type === space)
@@ -38,6 +67,7 @@ function TidyAlbum() {
     setDeleting(true);
     try {
       await remove(selected.id);
+      setSpace("all");
       setSelected(null);
       setConfirm(false);
     } catch (e) {
@@ -48,15 +78,12 @@ function TidyAlbum() {
   }
   return (
     <>
-      <PageHeading
-        title="Your Tidy Album"
-        description="A collection of fresh starts, little victories, and spaces to be proud of."
-      />
+      {heading}
       <div className="flex items-center justify-between gap-3 text-sm">
         <span className="inline-flex items-center gap-2">
           <Images className="size-5 text-primary" />
-          {state.missions.filter((mission) => mission.source !== "sample").length} completed ·{" "}
-          {state.missions.filter((mission) => mission.source === "sample").length} sample
+          {state.missions.length - sampleCount} completed
+          {sampleCount > 0 && ` · ${sampleCount} sample`}
         </span>
       </div>
       <div className="dex-toolbar">
@@ -90,38 +117,19 @@ function TidyAlbum() {
           <option value="improvement">Greatest transformation</option>
         </select>
       </div>
-      {visible.length > 0 ? (
-        <div className="album-grid">
-          {visible.map((record) => (
-            <AlbumCard
-              key={record.id}
-              record={record}
-              onOpen={(r) => {
-                setSelected(r);
-                setConfirm(false);
-                setError("");
-              }}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="album-empty min-h-80 my-8">
-          <div className="photo-stack">
-            <Camera className="size-9" />
-          </div>
-          <div>
-            <h3>
-              {state.missions.length === 0
-                ? "A fresh page for your first fresh start."
-                : "No transformations in this space yet."}
-            </h3>
-            <p>Your before-and-after moments will find a home here.</p>
-            <Button variant="pixel" className="mt-6" asChild>
-              <Link to="/missions">Start your first mission</Link>
-            </Button>
-          </div>
-        </div>
-      )}
+      <div className="album-grid">
+        {visible.map((record) => (
+          <AlbumCard
+            key={record.id}
+            record={record}
+            onOpen={(r) => {
+              setSelected(r);
+              setConfirm(false);
+              setError("");
+            }}
+          />
+        ))}
+      </div>
       <Dialog
         open={selected !== null}
         onOpenChange={(open) => {

@@ -9,7 +9,8 @@ quest, tidy one step at a time, verify the result, and collect pixel bug compani
 
 <p align="center">
   <strong>Small spaces. Big victories.</strong><br />
-  <a href="https://clutterbug.onrender.com/">Try the live demo</a>
+  <a href="https://clutterbug.onrender.com/">Play Clutterbug</a> ·
+  <a href="https://clutterbug.onrender.com/?demo=true">Try the live demo</a>
 </p>
 
 ## What is Clutterbug?
@@ -156,9 +157,8 @@ Clutterbug began as a Lovable project and is now maintained independently in
 [`IbuChibu/clutterbug`](https://github.com/IbuChibu/clutterbug). GitHub is the source of truth;
 changes do not sync back to the Lovable editor.
 
-The demonstration journey, Gemini provider, seeded collection, mobile interface, and Render
-deployment are working. The next phase includes stronger save migration, broader visual testing,
-and decisions about which demo-only features should remain in a public release.
+New players start with Lady Tidy and an empty album. Demo mode includes two sample transformations
+and four companions. Each mode keeps its own progress and photographs in the browser.
 
 ## Documentation
 

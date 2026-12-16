@@ -329,16 +329,42 @@ Verification evidence:
 
 Goal: preserve an optional showcase experience without presenting sample history as earned progress.
 
-- [ ] Decide and document the public-build policy for starter history, presenter controls, and
-      exact-photo recovery. The recommended approach is an explicit, clearly labelled demo mode.
-- [ ] Separate sample adventures from earned missions and prevent automatic reinsertion into normal
-      saved games.
-- [ ] Ensure samples do not contribute to real XP unless the product decision explicitly requires it.
-- [ ] Keep exact-photo recovery behind demo mode, retaining its SHA-256 checks and explicit labels.
-- [ ] Add versioned Zod parsing and migrations for `clutterbug-save-v1`.
-- [ ] Recompute discovery presentation after deletion so remaining entries cannot show stale awards.
-- [ ] Add tests for corrupt saves, old saves, deletion-driven relocking, interrupted IndexedDB
-      operations, and clearing data in each supported mode.
+- [x] Record the agreed personal and demo policies in [Product](PRODUCT.md#r4-product-specification).
+
+### R4.1 — Separate storage and migrate saves
+
+- [x] Keep `?demo=true` through navigation and refresh. Isolate both saves and photo stores.
+- [x] Validate and migrate `clutterbug-save-v1` using Zod. Preserve genuine missions, names,
+      photos and drafts, remove sample contributions and recalculate discoveries.
+- [x] Test invalid saves, migration, mode isolation and resets.
+
+### R4.2 — Welcome companion and mode controls
+
+- [x] Keep Lady Tidy permanently unlocked and show her in the empty personal album with a
+      “Start your first mission” action.
+- [x] Show the DEMO badge, Reset Demo and Exit Demo. Verify the welcome animation and mobile layout.
+
+Local verification on 16 December 2026
+
+- All 70 tests passed across six files. TypeScript and the production build passed. ESLint
+  reported the four existing warnings. Vite flagged the main client bundle at about 509 kB.
+- Opening the demo first left the existing R3 personal game available for migration. Its kitchen
+  mission retained 175 XP and both 1200-pixel photos after migration, refresh and Reset Demo.
+  The two samples and their 225 XP appeared only in the demo.
+- Checked desktop and mobile layouts, including the first-mission link from the empty album,
+  the demo badge and navigation. At 320 pixels the tab icons now sit above the labels.
+
+### R4.3 — Recovery and deletion
+
+- [x] Restrict cached recovery to demo mode with exact SHA-256 checks and explicit labels.
+- [ ] Exercise early finish, retry and provider failures through the UI in both modes.
+- [ ] Preview deletion consequences and recompute discovery attribution and unlocks after deletion.
+
+### R4.4 — Regression and deployment checks
+
+- [ ] Cover deletion-driven relocking, interrupted IndexedDB operations, failed inspections,
+      legacy saves and reset behaviour in both modes.
+- [ ] Verify both modes on mobile and desktop, then repeat the complete journey on Render.
 
 Exit criteria:
 

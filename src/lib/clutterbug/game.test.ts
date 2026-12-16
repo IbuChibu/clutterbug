@@ -3,6 +3,7 @@ import {
   BUGS,
   LEVEL_THRESHOLDS,
   FRESH_GAME,
+  freshGame,
   addCompleted,
   discoveredBugs,
   levelProgress,
@@ -79,11 +80,16 @@ function changed(
 const count = (n: number) => Array.from({ length: n }, (_, i) => ({ ...changed(), id: String(i) }));
 const EMPTY_GAME = { ...FRESH_GAME, missions: [] };
 describe("Fresh game and levels", () => {
-  it("starts with a clearly marked sample and a few discoveries", () => {
-    expect(stats(FRESH_GAME.missions)).toMatchObject({ xp: 225, level: 1, count: 2 });
-    expect(FRESH_GAME.missions.every((mission) => mission.source === "sample")).toBe(true);
-    expect(discoveredBugs(FRESH_GAME.missions).map((bug) => bug.id)).toEqual([1, 4, 5, 10]);
-    for (const sample of FRESH_GAME.missions) {
+  it("starts personal games with only Lady Tidy and no earned XP", () => {
+    expect(stats(freshGame("normal").missions)).toMatchObject({ xp: 0, level: 1, count: 0 });
+    expect(discoveredBugs(FRESH_GAME.missions).map((bug) => bug.id)).toEqual([1]);
+  });
+  it("starts demos with two marked samples and four discoveries", () => {
+    const { missions } = freshGame("demo");
+    expect(stats(missions)).toMatchObject({ xp: 225, level: 1, count: 2 });
+    expect(missions.every((mission) => mission.source === "sample")).toBe(true);
+    expect(discoveredBugs(missions).map((bug) => bug.id)).toEqual([1, 4, 5, 10]);
+    for (const sample of missions) {
       expect(validateEvaluation(sample.mission, sample.evaluation)).toEqual(sample.evaluation);
     }
   });
@@ -100,8 +106,8 @@ describe("Fresh game and levels", () => {
   });
 });
 describe("Deterministic bug discoveries", () => {
-  it("001 requires a first completed mission", () => {
-    expect(unlockProgress(1, [])).toBe(0);
+  it("001 stays unlocked independently of missions", () => {
+    expect(unlockProgress(1, [])).toBe(1);
     expect(unlockProgress(1, [record()])).toBe(1);
   });
   it("002 requires a workspace mission", () => {
@@ -206,7 +212,7 @@ describe("Verified, once-only mission awards", () => {
     r.evaluation.same_space = false;
     expect(addCompleted(EMPTY_GAME, r)).toEqual(EMPTY_GAME);
     expect(stats([r]).xp).toBe(0);
-    expect(discoveredBugs([r])).toHaveLength(0);
+    expect(discoveredBugs([r])).toEqual(discoveredBugs([]));
     expect(() => validateEvaluation(r.mission, r.evaluation)).toThrow();
   });
   it("awards a mission once even if submitted again", () => {
@@ -216,7 +222,7 @@ describe("Verified, once-only mission awards", () => {
     expect(stats(twice.missions).xp).toBe(100);
   });
   it("allows multiple bugs to be discovered in one mission", () => {
-    expect(addCompleted(EMPTY_GAME, record()).missions[0]?.bugs).toEqual([1, 2, 15]);
+    expect(addCompleted(EMPTY_GAME, record()).missions[0]?.bugs).toEqual([2, 15]);
   });
   it("rewards verified partial improvement without needing perfect completion", () => {
     const r = record();

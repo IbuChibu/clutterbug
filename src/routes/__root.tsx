@@ -2,6 +2,7 @@ import {
   Outlet,
   Link,
   createRootRoute,
+  retainSearchParams,
   useRouter,
   HeadContent,
   Scripts,
@@ -75,6 +76,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRoute({
+  validateSearch: (search): { demo?: boolean } => (search["demo"] === true ? { demo: true } : {}),
+  search: { middlewares: [retainSearchParams(["demo"])] },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -124,8 +127,9 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  const mode = Route.useSearch().demo ? "demo" : "normal";
   return (
-    <GameProvider>
+    <GameProvider key={mode} mode={mode}>
       <GameShell>
         <Outlet />
       </GameShell>

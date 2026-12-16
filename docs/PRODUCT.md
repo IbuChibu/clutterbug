@@ -8,11 +8,10 @@ more usable.
 
 The Lovable-authored north star remains in `.lovable/north-star/north-star.md`.
 
-## Immediate goal
+## User journey
 
-The current release target is a polished live demonstration at 4:30 PM on 29 November 2026. It
-will run as an independent Render deployment and be presented in Chrome on a laptop using a narrow,
-mobile-sized browser window. It does not need to be installable as a PWA.
+Clutterbug runs as a mobile-first web application on Render. The personal game and the optional
+showcase share the same welcome animation, pixel art and guided mission flow.
 
 Success means the presenter can complete this journey without explaining the interface:
 
@@ -46,15 +45,34 @@ Success means the presenter can complete this journey without explaining the int
   transmitted to the configured AI provider for analysis, which must be disclosed before the first
   inspection.
 
-## Demo content
+## R4 product specification
 
-Every fresh browser receives two clearly labelled sample transformations so the Bug Dex and Tidy
-Album feel inhabited. They use the supplied bedroom and kitchen island pairs and unlock four
-starter companions. The mission completed during the demonstration appears as the newest entry and
-remains visually distinct from the samples.
+These decisions define the target behaviour. See `docs/MILESTONES.md` for implementation status.
 
-Starter content is a demo-release decision, not a permanent promise for a public product. It should
-be easy to remove or convert to an explicit sample mode later.
+| Decision | Personal game | Demo game |
+| --- | --- | --- |
+| Entry | [Standard URL](https://clutterbug.onrender.com/) | [Demo URL](https://clutterbug.onrender.com/?demo=true) |
+| Starting progress | Level 1, 0 XP, no completed missions | Level 1, 225 XP from two labelled sample missions |
+| Bug Dex | Lady Tidy is a permanent welcome companion, with 19 bugs to earn | Lady Tidy, Laundry Moth, Crumb Ant and Cosy Caterpillar |
+| Tidy Album | Lady Tidy, an encouraging message and “Start your first mission” | Bedroom and kitchen island examples alongside new demo missions |
+| Timer | Finish early at any time, without checking every task | Same |
+| Gemini failure | Preserve photos and draft, explain the problem and offer retry | Same, plus explicit recovery for the exact rehearsed desk photos |
+| Settings | Clear Local Data resets the personal game | Reset Demo restores the two samples. Exit Demo returns to the personal game without resetting either one |
+
+Show a small retro DEMO badge in the demo header. Keep the mode through navigation and refresh.
+Each mode remembers its own name, progress, draft and photos across visits. Neither reset may
+affect the other game or unrelated browser data.
+
+When upgrading existing saves, keep personal missions, names, photos and unfinished quests.
+Remove bundled sample history and recalculate XP, levels and discoveries. Displayed totals may
+decrease. Preserve previously completed desk recoveries with their provenance. Never insert
+examples into a personal save.
+
+Before deleting an earned mission, show the player which photos, XP, levels and discoveries they
+will lose. After confirmation, remove both photos and the mission, then recalculate progress
+and attribute discoveries to the earliest remaining qualifying mission. Lady Tidy always stays.
+
+## Demo photographs
 
 The fixed live demonstration pair is:
 
@@ -76,9 +94,3 @@ copies of the user-supplied bedroom and kitchen island samples are bundled under
 - No general-purpose AI chat.
 - No silent sample-result substitution.
 - No redesign that removes the retro Clutterbug identity.
-
-## Post-demo questions
-
-After the demonstration, revisit whether new users should receive starter history, whether cached
-reports belong in the public product, and whether a presenter-only control should remain in normal
-builds.

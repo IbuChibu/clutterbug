@@ -19,6 +19,11 @@ bun run dev
 Open the URL printed by Vite. Use the script form `bun run test`; `bun test` invokes Bun's native
 runner and does not use this repository's Vitest/jsdom configuration.
 
+Use `/` for a personal game or `/?demo=true` for the populated showcase. In a test profile,
+check that the demo flag survives tab changes and refreshes. Reset Demo should return to 225 XP
+and four bugs. Clear Local Data should return the personal game to 0 XP and Lady Tidy. Check
+that the other game's name, draft and album survive each reset.
+
 ## Commands
 
 ```bash

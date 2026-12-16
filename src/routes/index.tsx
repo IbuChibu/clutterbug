@@ -27,7 +27,8 @@ function Home() {
   const s = stats(state.missions);
   const bugs = discoveredBugs(state.missions);
   const [selected, setSelected] = useState<CompletedMission | null>(null);
-  const closest = BUGS.filter((b) => !bugs.some((x) => x.id === b.id)).sort(
+  // King Clutterbug arrives automatically with the last other discovery.
+  const closest = BUGS.filter((b) => b.id !== 20 && !bugs.some((x) => x.id === b.id)).sort(
     (a, b) =>
       unlockProgress(b.id, state.missions) / b.target -
       unlockProgress(a.id, state.missions) / a.target,
@@ -109,21 +110,14 @@ function Home() {
           </Button>
         </div>
         <div className="home-companion-row">
-          {bugs.length > 0
-            ? bugs.slice(-3).map((b) => (
-                <Button variant="ghost" className="home-companion" asChild key={b.id}>
-                  <Link to="/bug-dex">
-                    <BugSprite id={b.id} />
-                    <span>{b.name}</span>
-                  </Link>
-                </Button>
-              ))
-            : [1, 7, 12].map((id) => (
-                <div className="home-companion undiscovered" key={id}>
-                  <BugSprite id={id} silhouette />
-                  <span>???</span>
-                </div>
-              ))}
+          {bugs.slice(-3).map((b) => (
+            <Button variant="ghost" className="home-companion" asChild key={b.id}>
+              <Link to="/bug-dex">
+                <BugSprite id={b.id} />
+                <span>{b.name}</span>
+              </Link>
+            </Button>
+          ))}
         </div>
         {closest && (
           <Button variant="ghost" className="home-next-friend" asChild>

@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { AlertTriangle, Check, ShieldCheck } from "lucide-react";
 import { BugSprite } from "./sprites";
 import { getPhoto } from "@/lib/clutterbug/photos";
-import { BUGS, type CompletedMission } from "@/lib/clutterbug/game";
+import { useGame } from "./game-provider";
+import { BUGS, STARTER_MISSIONS, type CompletedMission } from "@/lib/clutterbug/game";
 export function XPBar({ fraction }: { fraction: number }) {
   return (
     <div
@@ -36,13 +37,18 @@ export function ErrorBox({ message }: { message: string }) {
   );
 }
 export function usePhoto(id: string, side: "before" | "after", revision = 0) {
+  const { mode } = useGame();
+  const sample =
+    mode === "demo"
+      ? STARTER_MISSIONS.find((item) => item.id === id)?.samplePhotos?.[side]
+      : undefined;
   const [url, setUrl] = useState("");
   useEffect(() => {
     let active = true;
     let objectUrl = "";
     setUrl("");
-    if (!id) return;
-    getPhoto(id, side)
+    if (!id || sample) return;
+    getPhoto(mode, id, side)
       .then((blob) => {
         if (blob && active) {
           objectUrl = URL.createObjectURL(blob);
@@ -56,8 +62,8 @@ export function usePhoto(id: string, side: "before" | "after", revision = 0) {
       active = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [id, side, revision]);
-  return url;
+  }, [mode, id, side, revision, sample]);
+  return sample ?? url;
 }
 export function Photo({
   id,

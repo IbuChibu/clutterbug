@@ -9,9 +9,15 @@ export const missionSchema = z.object({
   clutter_score: score,
   difficulty_rating: z.number().int().min(1).max(5),
   objectives: z
-    .array(z.object({ id: z.string().max(30), description: z.string().max(500), xp_reward: xp }))
+    .array(
+      z.object({ id: z.string().min(1).max(30), description: z.string().max(500), xp_reward: xp }),
+    )
     .min(1)
-    .max(10),
+    .max(10)
+    .refine(
+      (items) => new Set(items.map((item) => item.id)).size === items.length,
+      "Each objective must have a unique ID.",
+    ),
   total_xp: xp,
   estimated_duration: z.union([z.string().max(80), z.number().min(0)]),
   motivational_message: z.string().max(1000),

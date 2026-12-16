@@ -11,10 +11,8 @@ export function AlbumCard({
   record: CompletedMission;
   onOpen: (record: CompletedMission) => void;
 }) {
-  const before = usePhoto(record.id, "before");
-  const after = usePhoto(record.id, "after");
-  const beforePhoto = record.samplePhotos?.before ?? before;
-  const afterPhoto = record.samplePhotos?.after ?? after;
+  const beforePhoto = usePhoto(record.id, "before");
+  const afterPhoto = usePhoto(record.id, "after");
   const sample = record.source === "sample";
   const [past, setPast] = useState(false);
   return (
@@ -58,7 +56,11 @@ export function AlbumCard({
         )}
       </div>
       <span className="mt-2 block text-xs text-muted-foreground">
-        {sample ? "Starter story" : "Before & after"}
+        {sample
+          ? "Starter story"
+          : record.source === "demo-recovery"
+            ? "Previously analysed result"
+            : "Before & after"}
       </span>
       <h3>
         <Button

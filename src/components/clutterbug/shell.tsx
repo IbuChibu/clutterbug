@@ -34,7 +34,8 @@ function NavIcon({ type }: { type: number }) {
   );
 }
 export function GameShell({ children }: { children: ReactNode }) {
-  const { state, ready, storageError, setName, clearLocalData } = useGame();
+  const { state, mode, ready, loadFailed, storageError, setName, clearLocalData } = useGame();
+  const demo = mode === "demo";
   const location = useLocation();
   const [editing, setEditing] = useState(false);
   const [name, setDraftName] = useState("");
@@ -74,7 +75,13 @@ export function GameShell({ children }: { children: ReactNode }) {
             <div className="wordmark">
               clutterbug<span className="text-ochre">.</span>
             </div>
-            <div className="brand-tagline">SNAP. TIDY. SCORE. COLLECT.</div>
+            <div className="brand-tagline">
+              {demo ? (
+                <span className="bg-ochre px-1 text-foreground">DEMO</span>
+              ) : (
+                "SNAP. TIDY. SCORE. COLLECT."
+              )}
+            </div>
           </div>
         </Link>
         <div className="flex items-center gap-1">
@@ -86,6 +93,7 @@ export function GameShell({ children }: { children: ReactNode }) {
               setEditing(true);
             }}
             aria-label="Edit player name"
+            disabled={!ready || loadFailed}
           >
             <span className="level-badge">
               <Star className="size-3" />
@@ -126,7 +134,11 @@ export function GameShell({ children }: { children: ReactNode }) {
       </nav>
       {storageError && <ErrorBox message={storageError} />}
       <main className={location.pathname === "/missions" ? "mission-main" : undefined}>
-        {ready ? (
+        {loadFailed ? (
+          <Button variant="pixel" onClick={() => window.location.reload()}>
+            Retry
+          </Button>
+        ) : ready ? (
           children
         ) : (
           <div className="loading-scene">
@@ -179,14 +191,25 @@ export function GameShell({ children }: { children: ReactNode }) {
             if (clearing) event.preventDefault();
           }}
         >
-          <DialogTitle className="font-pixel text-2xl">Clear local data?</DialogTitle>
+          <DialogTitle className="font-pixel text-2xl">
+            {demo ? "Demo settings" : "Clear local data?"}
+          </DialogTitle>
           <DialogDescription>
-            Permanently delete your player name, XP, collected bugs, missions, current quest, and
-            all saved photos from this browser. You’ll start again at level 1. This cannot be
-            undone.
+            {demo
+              ? "Exit to your personal game or reset this demo to the two sample missions. Resetting permanently deletes your demo name, progress, draft and photos. Your personal game stays safe."
+              : "Permanently delete your personal game, including your name, progress, current quest and saved photos. You’ll start again with Lady Tidy at level 1. Your demo stays safe. This cannot be undone."}
           </DialogDescription>
           {clearError && <ErrorBox message={clearError} />}
           <div className="flex flex-wrap justify-end gap-3">
+            {demo && (
+              <Button
+                variant="pixel"
+                disabled={clearing}
+                onClick={() => window.location.assign("/")}
+              >
+                Exit Demo
+              </Button>
+            )}
             <Button
               variant="pixelOutline"
               disabled={clearing}
@@ -202,14 +225,14 @@ export function GameShell({ children }: { children: ReactNode }) {
                 setClearError("");
                 try {
                   await clearLocalData();
-                  window.location.assign("/");
+                  window.location.assign(demo ? "/?demo=true" : "/");
                 } catch {
                   setClearError("Your local data couldn’t be fully cleared. Please try again.");
                   setClearing(false);
                 }
               }}
             >
-              <Trash2 /> {clearing ? "Clearing…" : "Clear Local Data"}
+              <Trash2 /> {clearing ? "Clearing…" : demo ? "Reset Demo" : "Clear Local Data"}
             </Button>
           </div>
         </DialogContent>

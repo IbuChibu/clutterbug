@@ -33,7 +33,7 @@ export const Route = createFileRoute("/missions")({
 });
 
 function Missions() {
-  const { state, saveDraft, finish } = useGame();
+  const { mode, state, saveDraft, finish } = useGame();
   const draft = state.draft;
   const input = useRef<HTMLInputElement>(null);
   const errorRegion = useRef<HTMLDivElement>(null);
@@ -98,7 +98,7 @@ function Missions() {
     setSaving(true);
     try {
       const current: Draft = draft ?? { id: crypto.randomUUID(), stage: "upload", checked: [] };
-      await savePhoto(current.id, side, file);
+      await savePhoto(mode, current.id, side, file);
       if (!draft) {
         saveDraft(current);
       } else if (side === "after") {
@@ -124,7 +124,7 @@ function Missions() {
     setLoading("generate");
     let photo: Blob | undefined;
     try {
-      photo = await getPhoto(draft.id, "before");
+      photo = await getPhoto(mode, draft.id, "before");
       if (!photo) throw new Error("Choose a before photograph first.");
       const generated = await generateMission(photo, requestMission);
       setSlide(0);
@@ -136,7 +136,12 @@ function Missions() {
           ? cause.message
           : "The inspector couldn’t analyse your space. Please try again.",
       );
-      if (photo && isRecoverableInspectionFailure(cause) && (await matchesDemoBefore(photo))) {
+      if (
+        mode === "demo" &&
+        photo &&
+        isRecoverableInspectionFailure(cause) &&
+        (await matchesDemoBefore(photo))
+      ) {
         setRecovery("mission");
       }
     } finally {
@@ -167,8 +172,8 @@ function Missions() {
     let afterPhoto: Blob | undefined;
     try {
       [beforePhoto, afterPhoto] = await Promise.all([
-        getPhoto(draft.id, "before"),
-        getPhoto(draft.id, "after"),
+        getPhoto(mode, draft.id, "before"),
+        getPhoto(mode, draft.id, "after"),
       ]);
       if (!beforePhoto || !afterPhoto)
         throw new Error("Both photographs are needed for inspection.");
@@ -190,6 +195,7 @@ function Missions() {
           : "The inspector couldn’t compare your photos. Please try again.",
       );
       if (
+        mode === "demo" &&
         beforePhoto &&
         afterPhoto &&
         isRecoverableInspectionFailure(cause) &&
@@ -204,7 +210,7 @@ function Missions() {
   }
 
   function useDemoRecovery() {
-    if (!draft || !recovery) return;
+    if (mode !== "demo" || !draft || !recovery) return;
     if (recovery === "mission") {
       setSlide(0);
       saveDraft({
@@ -232,7 +238,7 @@ function Missions() {
   async function abandon() {
     if (!draft) return;
     try {
-      await deletePhotos(draft.id);
+      await deletePhotos(mode, draft.id);
       saveDraft(null);
       setDiscard(false);
       setError("");
