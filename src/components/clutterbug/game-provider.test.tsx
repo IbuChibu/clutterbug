@@ -1,7 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GameProvider, useGame } from "./game-provider";
-import { freshGame, type GameMode } from "@/lib/clutterbug/game";
+import { addCompleted, freshGame, previewDeletion, type GameMode } from "@/lib/clutterbug/game";
+import { DEMO_RECOVERY_MISSION, DEMO_RECOVERY_EVALUATION } from "@/lib/clutterbug/demo-recovery";
 import { clearPhotos, deletePhotos } from "@/lib/clutterbug/photos";
 import { loadGame, saveGame } from "@/lib/clutterbug/saves";
 
@@ -56,5 +57,70 @@ describe("GameProvider storage boundaries", () => {
     expect(localStorage.getItem("clutterbug-save-v1")).toBe("{");
     expect(localStorage.getItem("clutterbug-save-v2")).toBeNull();
     expect(deletePhotos).not.toHaveBeenCalled();
+  });
+
+  function savedMissions(mode: GameMode) {
+    const state = ["first", "second"].reduce(
+      (game, id) =>
+        addCompleted(game, {
+          id,
+          mission: DEMO_RECOVERY_MISSION,
+          evaluation: DEMO_RECOVERY_EVALUATION,
+          completedAt: "2026-12-02T12:00:00.000Z",
+          elapsedSeconds: 600,
+          bugs: [],
+        }),
+      freshGame(mode),
+    );
+    saveGame(mode, { ...state, draft: { id: "unfinished", stage: "upload", checked: [] } });
+    return mount(mode);
+  }
+
+  it.each(["normal", "demo"] as const)(
+    "persists the previewed %s discoveries and keeps the draft",
+    async (mode) => {
+      const game = savedMissions(mode);
+      const preview = previewDeletion(game.current.state.missions, "first");
+      await act(async () => game.current.remove("first"));
+      expect(deletePhotos).toHaveBeenCalledExactlyOnceWith(mode, "first");
+      expect(game.current.state.missions).toEqual(preview?.missions);
+      expect(game.current.state.missions.at(-1)?.bugs).toContain(2);
+      expect(game.current.state.draft?.id).toBe("unfinished");
+      expect(loadGame(mode)).toEqual(game.current.state);
+    },
+  );
+
+  it("refuses to remove samples, missing records and draft photos", async () => {
+    const game = savedMissions("demo");
+    for (const id of ["sample-bedroom-reset", "missing", "unfinished"]) {
+      await expect(game.current.remove(id)).rejects.toThrow("can’t be deleted");
+    }
+    expect(deletePhotos).not.toHaveBeenCalled();
+  });
+
+  it("leaves both photos untouched if saving the change fails", async () => {
+    const game = savedMissions("normal");
+    const previous = game.current.state;
+    const write = vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => {
+      throw new Error("Quota exceeded");
+    });
+    try {
+      await expect(game.current.remove("first")).rejects.toThrow("unchanged");
+      expect(deletePhotos).not.toHaveBeenCalled();
+      expect(loadGame("normal")).toEqual(previous);
+    } finally {
+      write.mockRestore();
+    }
+  });
+
+  it("restores the saved mission when the photo transaction aborts, then allows retry", async () => {
+    const game = savedMissions("normal");
+    const previous = game.current.state;
+    vi.mocked(deletePhotos).mockRejectedValueOnce(new Error("Aborted"));
+    await expect(game.current.remove("first")).rejects.toThrow("Aborted");
+    expect(game.current.state).toEqual(previous);
+    expect(loadGame("normal")).toEqual(previous);
+    await act(async () => game.current.remove("first"));
+    expect(loadGame("normal").missions.map((m) => m.id)).toEqual(["second"]);
   });
 });

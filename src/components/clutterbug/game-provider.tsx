@@ -3,6 +3,7 @@ import {
   freshGame,
   type GameMode,
   addCompleted,
+  previewDeletion,
   type GameState,
   type Draft,
   type CompletedMission,
@@ -25,6 +26,7 @@ const GameContext = createContext<GameContextValue | null>(null);
 export function GameProvider({ mode, children }: { mode: GameMode; children: ReactNode }) {
   const [state, setState] = useState<GameState>(() => freshGame(mode));
   const current = useRef(state);
+  const removing = useRef(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const [storageError, setStorageError] = useState("");
@@ -43,7 +45,7 @@ export function GameProvider({ mode, children }: { mode: GameMode; children: Rea
     setReady(true);
   }, [mode]);
   const update = (fn: (current: GameState) => GameState) => {
-    if (!ready || loadFailed) return;
+    if (!ready || loadFailed || removing.current) return;
     const next = fn(current.current);
     try {
       saveGame(mode, next);
@@ -69,10 +71,42 @@ export function GameProvider({ mode, children }: { mode: GameMode; children: Rea
         saveDraft: (draft) => update((s) => ({ ...s, draft })),
         finish: (record) => update((s) => addCompleted(s, record)),
         remove: async (id) => {
-          await deletePhotos(mode, id);
-          update((s) => ({ ...s, missions: s.missions.filter((m) => m.id !== id) }));
+          const previous = current.current;
+          const deletion = previewDeletion(previous.missions, id);
+          if (!ready || loadFailed || removing.current || !deletion) {
+            throw new Error("This mission can’t be deleted.");
+          }
+          const next = { ...previous, missions: deletion.missions };
+          // A failed metadata write must never leave a saved mission without its photos.
+          try {
+            saveGame(mode, next);
+          } catch {
+            throw new Error(
+              "Couldn’t update your saved game. Your mission and photos are unchanged.",
+            );
+          }
+          removing.current = true;
+          try {
+            await deletePhotos(mode, id);
+            current.current = next;
+            setState(next);
+            setStorageError("");
+          } catch (error) {
+            try {
+              saveGame(mode, previous);
+            } catch {
+              setLoadFailed(true);
+              setStorageError(
+                "Couldn’t restore your saved game. Check browser storage and reload.",
+              );
+            }
+            throw error;
+          } finally {
+            removing.current = false;
+          }
         },
         clearLocalData: async () => {
+          if (removing.current) throw new Error("Wait for the mission to finish deleting.");
           await clearPhotos(mode);
           clearGame(mode);
           current.current = freshGame(mode);

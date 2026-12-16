@@ -7,6 +7,7 @@ import {
   addCompleted,
   discoveredBugs,
   levelProgress,
+  previewDeletion,
   stats,
   unlockProgress,
   type CompletedMission,
@@ -200,6 +201,60 @@ describe("Deterministic bug discoveries", () => {
     expect(discoveredBugs(ms).some((b) => b.id === 20)).toBe(false);
   });
 });
+describe("Mission deletion", () => {
+  it("shows the exact level and XP drop and keeps the welcome companion", () => {
+    const game = [record(), record({ id: "second" }), record({ id: "third" })].reduce(
+      addCompleted,
+      EMPTY_GAME,
+    );
+    const preview = previewDeletion(game.missions, "first");
+    assert(preview);
+    expect(preview.before).toMatchObject({ xp: 300, level: 2 });
+    expect(preview.after).toMatchObject({ xp: 200, level: 1 });
+    expect(preview.relocked.map((bug) => bug.id)).toEqual([7]);
+    expect(game.missions).toHaveLength(3);
+    const last = previewDeletion([record()], "first");
+    assert(last);
+    expect(last.relocked.map((bug) => bug.id)).toEqual([2, 15]);
+    expect(discoveredBugs(last.missions).map((bug) => bug.id)).toEqual([1]);
+  });
+
+  it("moves individual and cumulative discoveries to the first remaining qualifying mission", () => {
+    const game = ["first", "second", "third", "fourth"]
+      .map((id) => record({ id }))
+      .reduce(addCompleted, EMPTY_GAME);
+    const preview = previewDeletion(game.missions, "first");
+    assert(preview);
+    expect(preview.relocked).toEqual([]);
+    expect(preview.missions.map((m) => [m.id, m.bugs])).toEqual([
+      ["second", [2, 15]],
+      ["third", []],
+      ["fourth", [7]],
+    ]);
+    expect(game.missions[2]?.bugs).toEqual([7]);
+    expect(preview.before.level).toBe(preview.after.level);
+  });
+
+  it("relocks a milestone earned later even when the removed mission unlocked nothing", () => {
+    const game = count(3).reduce(addCompleted, EMPTY_GAME);
+    const preview = previewDeletion(game.missions, "0");
+    assert(preview);
+    expect(game.missions[0]?.bugs).toEqual([]);
+    expect(preview.relocked.map((bug) => bug.id)).toEqual([7]);
+    expect(preview.missions.flatMap((mission) => mission.bugs)).toEqual([]);
+  });
+
+  it("keeps the two protected demo stories and their discoveries", () => {
+    const demo = freshGame("demo");
+    const game = addCompleted(demo, record());
+    expect(previewDeletion(game.missions, "sample-bedroom-reset")).toBeNull();
+    expect(previewDeletion(game.missions, "missing")).toBeNull();
+    const preview = previewDeletion(game.missions, "first");
+    expect(preview?.missions).toEqual(demo.missions);
+    expect(preview?.after.xp).toBe(225);
+  });
+});
+
 describe("Verified, once-only mission awards", () => {
   it("does not accept unchanged photographs as a completed mission", () => {
     const r = record();

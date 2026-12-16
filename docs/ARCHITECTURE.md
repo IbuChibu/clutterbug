@@ -59,8 +59,15 @@ Previously completed desk recoveries retain their source marker.
 personal games and `clutterbug-demo-photos` for demos. Both use object store `photos`, version
 `1`. The keys `<missionId>:before` and `<missionId>:after` survive migration without copying blobs.
 
-Deleting a mission deletes both associated blobs. A reset clears the active game's entire photo
-store before removing its metadata. The other game and unrelated browser data remain intact.
+The album and provider both use `previewDeletion` to calculate the remaining missions, XP, level
+and lost discoveries. The calculation keeps earlier records and replays later missions in order,
+so the first remaining qualifying mission gets credit for each discovery.
+
+On confirmation the provider writes the new save, deletes both photos in one IndexedDB transaction
+and updates the screen. A failed save leaves the photos untouched. If the transaction fails, the
+provider attempts to restore the previous save. The two browser stores cannot commit atomically.
+A reset clears the active game's entire photo store before removing its metadata. The other game
+and unrelated browser data remain intact.
 
 Photographs are local at rest but leave the device temporarily when submitted to the configured AI
 provider. Product copy must not claim that photographs never leave the device.
@@ -153,6 +160,4 @@ the catalogue. The save omits sample records, and players cannot delete them ind
 
 ## Known baseline debt
 
-- Deleting a historical mission can leave stale `record.bugs` presentation in remaining album
-  entries even though Bug Dex progress recalculates dynamically.
 - TanStack's `inputValidator()` use is deprecated in favour of `validator()`.

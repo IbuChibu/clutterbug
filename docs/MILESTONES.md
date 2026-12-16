@@ -357,8 +357,23 @@ Local verification on 16 December 2026
 ### R4.3 — Recovery and deletion
 
 - [x] Restrict cached recovery to demo mode with exact SHA-256 checks and explicit labels.
-- [ ] Exercise early finish, retry and provider failures through the UI in both modes.
-- [ ] Preview deletion consequences and recompute discovery attribution and unlocks after deletion.
+- [x] Exercise early finish, retry and provider failures through the UI in both modes.
+- [x] Preview deletion consequences and recompute discovery attribution and unlocks after deletion.
+
+Local verification on 16 December 2026
+
+- All 81 tests passed across seven files. TypeScript, lint and the production build passed with
+  the existing lint, server function deprecation and client bundle size warnings.
+- Component tests exercised early finish with no checked tasks, analysis and scoring retries,
+  and failed inspections in both modes. Provider tests covered saving errors, photo deletion
+  failures, protected samples and draft preservation. Game tests checked discovery transfers
+  and the loss of awards earned on later missions.
+- With Gemini disabled on a separate local origin, the exact desk photo offered retry in the
+  personal game and explicit recovery in the demo. A mismatched after photo offered no recovery.
+  The correct pair produced a labelled, previously analysed result after explicit selection.
+- At 390 × 844, cancelling deletion kept the mission. Confirming deletion of the test record
+  changed 400 XP to 225 XP and level 2 to level 1. Six bugs returned to undiscovered. The two
+  samples and four demo companions remained after reload. The personal draft and photo survived.
 
 ### R4.4 — Regression and deployment checks
 

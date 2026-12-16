@@ -42,7 +42,7 @@ function Missions() {
   const requestEvaluation = useServerFn(evaluateMissionFn);
   const [loading, setLoading] = useState<"generate" | "evaluate" | null>(null);
   const [error, setError] = useState("");
-  const [revision, setRevision] = useState(0);
+  const [revision, setRevision] = useState({ before: 0, after: 0 });
   const [elapsed, setElapsed] = useState(0);
   const [slide, setSlide] = useState(0);
   const [resultId, setResultId] = useState<string | null>(null);
@@ -51,8 +51,8 @@ function Missions() {
   const [saving, setSaving] = useState(false);
   const [opened, setOpened] = useState(false);
   const [recovery, setRecovery] = useState<"mission" | "evaluation" | null>(null);
-  const before = usePhoto(draft?.id ?? "", "before", revision);
-  const after = usePhoto(draft?.id ?? "", "after", revision);
+  const before = usePhoto(draft?.id ?? "", "before", revision.before);
+  const after = usePhoto(draft?.id ?? "", "after", revision.after);
   const stage = draft?.stage ?? "upload";
   const mission = draft?.mission;
   const result = state.missions.find((item) => item.id === resultId);
@@ -88,6 +88,7 @@ function Missions() {
     if (!file) return;
     const side = photoTarget.current;
     setError("");
+    setRecovery(null);
     if (
       !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
       file.size > 6 * 1024 * 1024
@@ -108,7 +109,7 @@ function Missions() {
           elapsedSeconds: current.elapsedSeconds ?? elapsed,
         });
       }
-      setRevision((value) => value + 1);
+      setRevision((value) => ({ ...value, [side]: value[side] + 1 }));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Your photo couldn’t be saved.");
     } finally {
@@ -118,7 +119,7 @@ function Missions() {
   }
 
   async function analyse() {
-    if (!draft || loading) return;
+    if (!draft || loading || saving) return;
     setError("");
     setRecovery(null);
     setLoading("generate");
@@ -164,7 +165,7 @@ function Missions() {
   }
 
   async function inspect() {
-    if (!draft || !mission || loading) return;
+    if (!draft || !mission || loading || saving) return;
     setError("");
     setRecovery(null);
     setLoading("evaluate");
@@ -210,7 +211,7 @@ function Missions() {
   }
 
   function useDemoRecovery() {
-    if (mode !== "demo" || !draft || !recovery) return;
+    if (mode !== "demo" || !draft || !recovery || saving || loading) return;
     if (recovery === "mission") {
       setSlide(0);
       saveDraft({
@@ -310,7 +311,7 @@ function Missions() {
               className="guide-discard"
               aria-label="Discard this quest"
               onClick={() => setDiscard(true)}
-              disabled={!!loading}
+              disabled={!!loading || saving}
             >
               <Trash2 />
             </button>
@@ -417,8 +418,13 @@ function Missions() {
               onUpload={() => openPhoto("before")}
               onCamera={() => openCamera("before")}
             />
-            <Button variant="pixel" className="guide-primary" onClick={() => void analyse()}>
-              <Flag /> Analyse space
+            <Button
+              variant="pixel"
+              className="guide-primary"
+              onClick={() => void analyse()}
+              disabled={saving}
+            >
+              <Flag /> {error ? "Retry analysis" : "Analyse space"}
             </Button>
           </section>
         ) : stage === "briefing" ? (
@@ -426,6 +432,9 @@ function Missions() {
             <div className="guide-copy">
               <span className="eyebrow">STEP 2 OF 4</span>
               <h2>Your quest is ready</h2>
+              {draft?.analysisSource === "demo-recovery" && (
+                <span className="recovery-badge">Previously analysed mission</span>
+              )}
               <p>{mission.motivational_message}</p>
             </div>
             <div className="guide-mission-stats" aria-label="Mission summary">
@@ -521,7 +530,7 @@ function Missions() {
                 onClick={() => void inspect()}
                 disabled={saving}
               >
-                <CheckCircle2 /> Score transformation
+                <CheckCircle2 /> {error ? "Retry scoring" : "Score transformation"}
               </Button>
             ) : (
               <div className="guide-photo-actions">
@@ -542,13 +551,14 @@ function Missions() {
         )}
 
         {error && (
-          <div ref={errorRegion} className="guide-error" role="alert" tabIndex={-1}>
+          <div ref={errorRegion} className="guide-error" tabIndex={-1}>
             <ErrorBox message={error} />
             {recovery && (
               <div className="recovery-offer">
                 <p>
-                  These exact demo photos have a saved, previously analysed result. Nothing will be
-                  substituted or applied to another photograph.
+                  {recovery === "mission"
+                    ? "This exact photo has a previously analysed demo mission."
+                    : "These exact photos have a previously analysed demo result."}
                 </p>
                 <Button variant="outline" onClick={useDemoRecovery}>
                   {recovery === "mission"

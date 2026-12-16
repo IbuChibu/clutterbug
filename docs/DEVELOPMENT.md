@@ -104,14 +104,18 @@ reports.
 
 Use a narrow Chrome window around 390 × 844 pixels on the presentation laptop. Verify:
 
-1. Home loads with starter history.
+1. Open `/?demo=true` and check for the DEMO badge and two sample missions.
 2. The before photograph uploads and Gemini returns a mission.
 3. The guided flow shows one current action.
 4. The timer starts and the presenter finish control advances safely.
 5. The after photograph uploads and earns a validated result.
 6. The new mission appears in Bug Dex progress and Tidy Album.
-7. A rehearsed provider failure offers only the exact-image cached result and labels it correctly.
-8. Clear Local Data behaves as documented, then reseeding behaviour is confirmed.
+7. In a separate local test profile, run the production build without a Gemini key. Check
+   that a failed inspection offers retry and keeps the draft. Only the demo should offer
+   explicit recovery for the exact desk photos and matching mission.
+8. Preview deletion of a disposable completed mission. Cancel once, then confirm. Compare
+   the remaining XP, level and bugs with the preview, including after a reload.
+9. Reset Demo restores the two samples and leaves the personal game untouched.
 
 Keep a second browser tab at Home before presenting, but do not rely on uncommitted local state as
 the only recovery path.

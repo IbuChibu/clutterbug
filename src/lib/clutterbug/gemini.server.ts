@@ -130,7 +130,7 @@ export async function inspectWithGemini(
   if (!options.generateContent && !apiKey)
     throw new InspectionProviderError(
       "missing_credentials",
-      "Photo analysis is not configured on this server. Add GEMINI_API_KEY and restart the app.",
+      "Photo analysis is unavailable right now. Your quest is saved on this device. Please try again later.",
     );
 
   const generateContent = options.generateContent ?? createGenerator(apiKey!);

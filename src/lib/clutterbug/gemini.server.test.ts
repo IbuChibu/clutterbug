@@ -49,7 +49,7 @@ describe("Gemini photographic inspector", () => {
   it("fails clearly when the server credential is missing", async () => {
     await expect(
       inspectWithGemini("Inspect", [jpeg()], { type: "object" }, { apiKey: "" }),
-    ).rejects.toThrow("Add GEMINI_API_KEY");
+    ).rejects.toThrow("Photo analysis is unavailable right now");
   });
 
   it("maps quota failures without exposing provider details", async () => {

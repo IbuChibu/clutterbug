@@ -499,3 +499,19 @@ export function addCompleted(state: GameState, record: CompletedMission): GameSt
     .map((b) => b.id);
   return { ...state, draft: null, missions: [...state.missions, { ...record, bugs }] };
 }
+
+export function previewDeletion(missions: CompletedMission[], id: string) {
+  const index = missions.findIndex((record) => record.id === id && record.source !== "sample");
+  if (index < 0) return null;
+
+  // Earlier discoveries stand. Replay the later missions in completion order, regardless of album sort.
+  const earlier = { ...FRESH_GAME, missions: missions.slice(0, index) };
+  const remaining = missions.slice(index + 1).reduce(addCompleted, earlier).missions;
+  const kept = new Set(discoveredBugs(remaining).map((bug) => bug.id));
+  return {
+    missions: remaining,
+    before: stats(missions),
+    after: stats(remaining),
+    relocked: discoveredBugs(missions).filter((bug) => !kept.has(bug.id)),
+  };
+}

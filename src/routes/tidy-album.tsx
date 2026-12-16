@@ -1,13 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Trash2, Images } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useGame } from "@/components/clutterbug/game-provider";
 import { AlbumCard } from "@/components/clutterbug/album-card";
 import { BugSprite } from "@/components/clutterbug/sprites";
-import { MissionDetails, PageHeading, ErrorBox, pageMeta } from "@/components/clutterbug/shared";
-import type { CompletedMission } from "@/lib/clutterbug/game";
+import {
+  MissionDetails,
+  PageHeading,
+  ErrorBox,
+  Photo,
+  pageMeta,
+} from "@/components/clutterbug/shared";
+import { previewDeletion, type CompletedMission } from "@/lib/clutterbug/game";
 export const Route = createFileRoute("/tidy-album")({
   head: () =>
     pageMeta(
@@ -24,6 +30,10 @@ function TidyAlbum() {
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const preview = useMemo(
+    () => (confirm && selected ? previewDeletion(state.missions, selected.id) : null),
+    [confirm, selected, state.missions],
+  );
   const heading = (
     <PageHeading
       title="Your Tidy Album"
@@ -63,7 +73,8 @@ function TidyAlbum() {
           : new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime(),
     );
   async function deleteRecord() {
-    if (!selected) return;
+    if (!selected || !preview || deleting) return;
+    setError("");
     setDeleting(true);
     try {
       await remove(selected.id);
@@ -133,51 +144,97 @@ function TidyAlbum() {
       <Dialog
         open={selected !== null}
         onOpenChange={(open) => {
-          if (!open) setSelected(null);
+          if (!open && !deleting) setSelected(null);
         }}
       >
-        <DialogContent className="retro-dialog max-w-3xl">
-          <DialogTitle className="font-pixel text-2xl">
-            {selected?.mission.mission_name}
-          </DialogTitle>
-          <DialogDescription>
-            {selected && new Date(selected.completedAt).toLocaleDateString()} ·{" "}
-            {selected?.mission.space_type.replaceAll("_", " ")}
-            {selected?.source === "sample" ? " · Sample adventure" : ""}
-          </DialogDescription>
-          {selected && <MissionDetails record={selected} />}
-          {selected?.source !== "sample" && (
-            <div className="border-t pt-4 mt-3">
-              {confirm ? (
+        {preview && selected ? (
+          <DialogContent key="delete" className="retro-dialog">
+            <DialogTitle className="font-pixel text-2xl pr-6">Delete this mission?</DialogTitle>
+            <DialogDescription>
+              You’ll permanently delete <strong>{selected.mission.mission_name}</strong> and both
+              photos. This can’t be undone.
+            </DialogDescription>
+            <div className="grid grid-cols-2 gap-3">
+              {(["before", "after"] as const).map((side) => (
+                <figure key={side}>
+                  <Photo
+                    id={selected.id}
+                    side={side}
+                    className="w-full aspect-video object-cover border-2 border-foreground"
+                  />
+                  <figcaption className="font-pixel text-center capitalize">{side}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <div className="grid gap-2 border-2 border-border bg-card p-3 text-sm">
+              <div className="flex flex-wrap justify-between gap-1">
+                <strong>−{(preview.before.xp - preview.after.xp).toLocaleString()} XP</strong>
+                <span>
+                  {preview.before.xp.toLocaleString()} → {preview.after.xp.toLocaleString()} XP
+                </span>
+              </div>
+              <p>
+                {preview.before.level === preview.after.level
+                  ? `You’ll stay at level ${preview.after.level}.`
+                  : `You’ll move from level ${preview.before.level} to level ${preview.after.level}.`}
+              </p>
+              {preview.relocked.length ? (
                 <>
-                  <p className="text-sm mb-4">
-                    Delete this mission and both photographs? Its XP and associated discovery
-                    progress will also be removed. This cannot be undone.
-                  </p>
-                  <div className="flex gap-3">
-                    <Button variant="destructive" disabled={deleting} onClick={deleteRecord}>
-                      <Trash2 />
-                      {deleting ? "Deleting…" : "Delete permanently"}
-                    </Button>
-                    <Button variant="outline" disabled={deleting} onClick={() => setConfirm(false)}>
-                      Keep this memory
-                    </Button>
-                  </div>
+                  <strong>Bugs you’ll need to rediscover</strong>
+                  <ul className="flex flex-wrap gap-x-3 gap-y-1">
+                    {preview.relocked.map((bug) => (
+                      <li className="flex items-center gap-1.5" key={bug.id}>
+                        <span className="size-6">
+                          <BugSprite id={bug.id} />
+                        </span>
+                        {bug.name}
+                      </li>
+                    ))}
+                  </ul>
                 </>
               ) : (
+                <p>You’ll keep all your bugs.</p>
+              )}
+            </div>
+            {error && <ErrorBox message={error} />}
+            <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+              <Button variant="outline" disabled={deleting} onClick={() => setConfirm(false)}>
+                Keep this memory
+              </Button>
+              <Button variant="destructive" disabled={deleting} onClick={deleteRecord}>
+                <Trash2 />
+                {deleting ? "Deleting…" : "Delete permanently"}
+              </Button>
+            </div>
+          </DialogContent>
+        ) : (
+          <DialogContent key="details" className="retro-dialog max-w-3xl">
+            <DialogTitle className="font-pixel text-2xl">
+              {selected?.mission.mission_name}
+            </DialogTitle>
+            <DialogDescription>
+              {selected && new Date(selected.completedAt).toLocaleDateString()} ·{" "}
+              {selected?.mission.space_type.replaceAll("_", " ")}
+              {selected?.source === "sample" ? " · Sample adventure" : ""}
+            </DialogDescription>
+            {selected && <MissionDetails record={selected} />}
+            {selected?.source !== "sample" && (
+              <div className="border-t pt-4 mt-3">
                 <Button
                   variant="ghost"
                   className="text-destructive"
-                  onClick={() => setConfirm(true)}
+                  onClick={() => {
+                    setError("");
+                    setConfirm(true);
+                  }}
                 >
                   <Trash2 />
                   Delete mission & photos
                 </Button>
-              )}
-            </div>
-          )}
-          {error && <ErrorBox message={error} />}
-        </DialogContent>
+              </div>
+            )}
+          </DialogContent>
+        )}
       </Dialog>
     </>
   );
