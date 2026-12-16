@@ -54,21 +54,30 @@ export async function evaluateInspection(
           ),
         )
       : 0;
-  const objectives = mission.objectives.map((o) => {
-    const r = raw.objectives_evaluation.find((v) => v.id === o.id);
-    const status = r?.status ?? "unverifiable";
+  // Preserve the returned IDs so validateEvaluation can detect missing or duplicate tasks.
+  if (raw.same_space && raw.objectives_evaluation.every((r) => r.status === "unverifiable"))
+    throw new Error(
+      "No tasks could be verified. Try a clearer after photo. No XP has been awarded.",
+    );
+  const objectives = raw.objectives_evaluation.map((r) => {
+    const o = mission.objectives.find((item) => item.id === r.id);
+    if (!o)
+      throw new Error(
+        "The inspection didn’t match this mission. No XP has been awarded. Please try again.",
+      );
+    const status = r.status;
     const fraction =
       !raw.same_space || improvement === 0 || status === "incomplete" || status === "unverifiable"
         ? 0
         : status === "completed"
           ? 1
-          : (r?.completion_fraction ?? 0);
+          : r.completion_fraction;
     return {
       id: o.id,
       status,
       xp_awarded: Math.floor(o.xp_reward * fraction),
       max_xp: o.xp_reward,
-      notes: r?.notes ?? "Could not verify this objective.",
+      notes: r.notes,
     };
   });
   const result: Evaluation = {

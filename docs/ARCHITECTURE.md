@@ -58,6 +58,8 @@ Previously completed desk recoveries retain their source marker.
 `src/lib/clutterbug/photos.ts` uses the existing `clutterbug-photos` IndexedDB database for
 personal games and `clutterbug-demo-photos` for demos. Both use object store `photos`, version
 `1`. The keys `<missionId>:before` and `<missionId>:after` survive migration without copying blobs.
+Reads and writes succeed only when the IndexedDB transaction completes. An aborted transaction
+reports a failure even if an individual request already returned a result.
 
 The album and provider both use `previewDeletion` to calculate the remaining missions, XP, level
 and lost discoveries. The calculation keeps earlier records and replays later missions in order,
@@ -81,7 +83,8 @@ and WebP blobs up to 6 MB and checks their real file signatures before model sub
 
 Mission generation returns a structured mission. Evaluation compares the before and after images,
 verifies the same space, evaluates each original objective by exact ID, and returns visible evidence
-notes.
+notes. The server rejects unknown IDs and entirely unverifiable reports before awarding progress.
+It passes the returned objective list through to validation without filling in missing tasks.
 
 `src/lib/clutterbug/schemas.ts` validates the result and rejects:
 

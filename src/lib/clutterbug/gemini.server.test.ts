@@ -2,6 +2,7 @@
 
 import type { GenerateContentParameters } from "@google/genai";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { isRecoverableInspectionFailure } from "./api";
 import { inspectWithGemini } from "./gemini.server";
 
 function jpeg() {
@@ -47,10 +48,38 @@ describe("Gemini photographic inspector", () => {
   });
 
   it("fails clearly when the server credential is missing", async () => {
-    await expect(
-      inspectWithGemini("Inspect", [jpeg()], { type: "object" }, { apiKey: "" }),
-    ).rejects.toThrow("Photo analysis is unavailable right now");
+    const request = inspectWithGemini("Inspect", [jpeg()], { type: "object" }, { apiKey: "" });
+    await expect(request).rejects.toThrow("Photo analysis is unavailable right now");
+    await expect(request).rejects.toSatisfy(isRecoverableInspectionFailure);
   });
+
+  it.each([
+    [400, false],
+    [403, true],
+    [404, true],
+    [422, false],
+    [429, true],
+    [500, true],
+    [503, true],
+  ] as const)(
+    "classifies Gemini status %i for exact-photo recovery",
+    async (status, recoverable) => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const request = inspectWithGemini(
+        "Inspect",
+        [jpeg()],
+        { type: "object" },
+        {
+          generateContent: async () => {
+            throw { name: "ApiError", status };
+          },
+        },
+      );
+      await expect(request).rejects.toSatisfy(
+        (error: unknown) => isRecoverableInspectionFailure(error) === recoverable,
+      );
+    },
+  );
 
   it("maps quota failures without exposing provider details", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});

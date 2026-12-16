@@ -377,9 +377,33 @@ Local verification on 16 December 2026
 
 ### R4.4 — Regression and deployment checks
 
-- [ ] Cover deletion-driven relocking, interrupted IndexedDB operations, failed inspections,
+- [x] Cover deletion-driven relocking, interrupted IndexedDB operations, failed inspections,
       legacy saves and reset behaviour in both modes.
-- [ ] Verify both modes on mobile and desktop, then repeat the complete journey on Render.
+- [x] Verify both modes on mobile and desktop, then repeat the complete journey on Render.
+
+Verification on 16 December 2026
+
+- All 103 tests across nine files passed. TypeScript, lint, the production build and the npm
+  lockfile dry run passed. The four lint warnings, server function deprecation and client bundle
+  size warning remain. The full npm audit reported zero vulnerabilities.
+- In both photo databases, tests aborted reads, replacements, paired deletions and resets after
+  a request succeeded. Reads now wait for transaction completion. Failed writes preserved the
+  originals and retries succeeded. The IndexedDB emulator is a test-only dependency.
+- Regression tests caught malformed Gemini reports that the scoring code previously normalised
+  into valid-looking results. New inspections reject missing, duplicate, extra, unknown or
+  entirely unverifiable objectives. Partial results can still earn verified XP. A rejected
+  comparison cannot offer recovery based on outage wording in the model's notes.
+- The updated local production build completed a live bedroom mission for 225 XP. The timer
+  resumed after refresh. Reset Demo preserved the personal mission and both photos. Clearing
+  the disposable personal game returned to Lady Tidy, zero XP and an empty album.
+- The existing Render deployment passed both live journeys with the public sample photos.
+  The personal bedroom mission earned 175 XP and the demo kitchen mission earned 140 XP.
+  Checked phone and desktop layouts, timer and checklist persistence, early finish, Bug Dex,
+  album photos after refresh, tap-to-compare, protected samples and both deletion previews.
+  Removing only the test entries restored the original personal game (three missions, six
+  photos, 430 XP, 13 bugs) and demo (two samples, 225 XP, four bugs).
+- The Render run preceded deployment of the fixes found during R4.4. Repeat the smoke test
+  after those changes reach Render.
 
 Exit criteria:
 

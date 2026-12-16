@@ -34,9 +34,10 @@ export async function getPhoto(
   const db = await database(mode);
   try {
     return await new Promise<Blob | undefined>((resolve, reject) => {
-      const r = db.transaction("photos").objectStore("photos").get(`${id}:${side}`);
-      r.onsuccess = () => resolve(r.result as Blob | undefined);
-      r.onerror = () => reject(new Error("Your photo couldn’t be opened."));
+      const tx = db.transaction("photos");
+      const request = tx.objectStore("photos").get(`${id}:${side}`);
+      tx.oncomplete = () => resolve(request.result as Blob | undefined);
+      tx.onerror = tx.onabort = () => reject(new Error("Your photo couldn’t be opened."));
     });
   } finally {
     db.close();

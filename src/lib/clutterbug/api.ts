@@ -2,10 +2,20 @@ import type { generateMissionFn, evaluateMissionFn } from "./inspection.function
 import type { Mission, Evaluation } from "./game";
 import { missionSchema, validateEvaluation } from "./schemas";
 
+// Only provider failures can offer recovery. Model-written verification notes may contain
+// similar words and must never turn a rejected comparison into a recoverable outage.
+const providerFailures = [
+  "Photo analysis is not configured",
+  "Photo analysis is unavailable right now",
+  "The configured Gemini model is unavailable",
+  "The photo inspector has reached its Gemini usage limit",
+  "The photo inspector is temporarily busy",
+  "The photo inspector couldn’t be reached",
+  "The photo inspector is unavailable right now",
+];
 export function isRecoverableInspectionFailure(error: unknown) {
-  if (!(error instanceof Error)) return false;
-  return /not configured|API key|usage limit|model is unavailable|temporarily busy|couldn’t be reached|unavailable right now/i.test(
-    error.message,
+  return (
+    error instanceof Error && providerFailures.some((prefix) => error.message.startsWith(prefix))
   );
 }
 

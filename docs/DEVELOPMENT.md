@@ -62,11 +62,12 @@ Route conventions are documented in `src/routes/README.md`.
 
 ## Baseline verification
 
-Verified locally on 15 December 2026 after R3:
+Verified locally on 16 December 2026 during R4.4:
 
-- `npm ci`, `npx tsc --noEmit` and `npm run build` passed.
-- `npm run test` passed all 53 tests across 5 files.
-- `npm audit` and `npm audit --omit=dev` both reported zero vulnerabilities.
+- `npm ci --dry-run`, `npx tsc --noEmit` and `npm run build` passed.
+- `npm run test` passed all 103 tests across 9 files. Photo tests use `fake-indexeddb` to
+  abort transactions without touching a browser profile.
+- `npm audit` reported zero vulnerabilities.
 - `npm run lint` passed with three Fast Refresh warnings and one camera cleanup warning.
   See R5 in `docs/MILESTONES.md` for the remaining lint and server function deprecation work.
 
