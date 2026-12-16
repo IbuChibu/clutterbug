@@ -1,5 +1,6 @@
 {
   "name": "clutterbug",
+  "version": "1.0.0",
   "private": true,
   "sideEffects": false,
   "type": "module",
@@ -12,6 +13,8 @@
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
     "test": "vitest run",
+    "test:browser": "playwright test",
+    "test:release": "CLUTTERBUG_LIVE=1 playwright test",
     "test:watch": "vitest"
   },
   "overrides": {
@@ -37,6 +40,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
+    "@playwright/test": "1.66.0",
     "@testing-library/react": "^16.0.0",
     "@types/node": "^22.16.5",
     "@types/react": "^19.2.0",

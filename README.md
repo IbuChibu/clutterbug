@@ -110,11 +110,14 @@ Open the local URL printed by Vite.
 | `npm run dev`   | Start the local development server                  |
 | `npm test`      | Run the Vitest suite                                |
 | `npm run build` | Create the production client and Node server output |
+| `npm run test:browser` | Check local camera, saves and visual layouts after building |
 | `npm start`     | Run the completed production build                  |
 | `npm run lint`  | Run ESLint and formatting checks                    |
 
 Use `npx tsc --noEmit` for type checking and `npm audit` for dependency advisories.
 If using Bun, run `bun run test` to use the configured Vitest environment.
+See [browser checks](docs/DEVELOPMENT.md#browser-checks) for Chromium setup and the
+separate live release test.
 
 ## Deployment
 

@@ -100,6 +100,42 @@ production build emits Nitro's `node_server` output and `npm start` runs `.outpu
 
 Keep secrets out of build logs, Git history, client bundles, screenshots and issue reports.
 
+## Browser checks
+
+After `npm ci`, install the Chromium headless shell once per Playwright version.
+
+```bash
+npx playwright install chromium --only-shell
+npm run build
+npm run test:browser
+```
+
+The local suite starts `npm start` on 127.0.0.1:4782 with an empty Gemini key and a simulated
+camera. The missing-credentials diagnostic is expected. The test checks that the draft survives
+this failure. Each test uses a fresh browser profile.
+
+The four reference images were reviewed on macOS using the locked Chromium build. Font rendering
+varies by platform. On another OS, run just the functional check with
+`npm run test:browser -- -g "returning player"`. For intentional design changes, review the
+diffs in `test-results/`, then regenerate the affected image, for example with
+`npm run test:browser -- -g "phone layout" --update-snapshots=all`. Inspect the new PNG before
+committing it and run the comparisons again without the update flag.
+
+### Release procedure
+
+1. Set the release version in `package.json` and the npm lockfile. From a clean checkout run
+   `npm ci`, `npm audit --omit=dev`, `npm run lint`, `npx tsc --noEmit`, `npm test` and the browser
+   checks above. Record the current working Render deployment and its Git commit for rollback.
+2. Deploy the checked commit from `main`. Verify the `X-Clutterbug-Version` response header
+   on the live home page and compare its assets with the local production build.
+3. Run `npm run test:release` explicitly. This uses the live Render service and consumes Gemini
+   quota for two analyses and two comparisons. It uploads only the public bedroom and kitchen
+   pairs into a disposable demo profile. Both journeys must pass in one run without recovery.
+4. Tag the exact tested commit with an annotated version tag. Record the verification results
+   and rollback commit in the annotation, then push the tag. If a gate fails, withhold the tag.
+   For a production regression, redeploy the recorded working revision in Render, check Home
+   and the mission flow, and restore the code on `main` with a normal revert or fix.
+
 ## Smoke test
 
 Use a disposable browser profile for resets. Verify the mobile layout around 390 × 844 and

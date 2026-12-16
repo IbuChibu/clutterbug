@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { version } from "../package.json";
 import { reportFailure } from "./lib/diagnostics.server";
 import { render } from "./lib/render.server";
 import server from "./server";
@@ -104,6 +105,7 @@ describe("Production request boundary", () => {
     const response = await request();
     expect(await response.text()).toBe("ok");
     expect(response.headers.getSetCookie()).toEqual(["a=1", "b=2"]);
+    expect(response.headers.get("x-clutterbug-version")).toBe(version);
     expect(response.headers.get("content-security-policy")).toContain("default-src 'self'");
     expect(response.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
     expect(response.headers.get("permissions-policy")).toContain("camera=(self)");

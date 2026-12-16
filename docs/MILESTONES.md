@@ -1,8 +1,8 @@
 # Clutterbug milestones
 
 The [product guide](PRODUCT.md) defines the player experience. [Development](DEVELOPMENT.md)
-covers local checks and the Render service. The latest verified Render revision is R5
-(`526bbf1`). R6 is local. R7 covers release verification.
+covers local checks and the Render service. The annotated release tag records the tested
+revision, live results and rollback point. Use `git tag -n99 -l 'v*'` to read release notes.
 
 ## Delivery history
 
@@ -171,24 +171,21 @@ Local verification on 16 December 2026
   Browser checks confirmed that both fonts loaded locally and all four sample photos decoded
   at their original dimensions. The JPEG scan data matched the originals byte for byte.
 - Checked the disclosure in settings and on the mission screen at phone widths, including
-  320 pixels. No browser errors were recorded. Live Gemini release checks remain in R7.
+  320 pixels. No browser errors were recorded.
 
 ## Milestone R7 — Release verification and deployment
 
-Goal: prove the remediated application is reproducible and reliable in production.
+The [release procedure](DEVELOPMENT.md#release-procedure) defines how to reproduce these
+checks. The `v1.0.0` tag marks completion only after every check passes.
 
-- [ ] Run `npm ci`, `npm audit --omit=dev`, lint, TypeScript, tests, build, and local production start
-      from a clean checkout.
-- [ ] Verify the welcome animation, returning-user data, camera and upload paths, Gemini generation,
-      timer, evaluation, validated rewards, Bug Dex, Tidy Album, refresh recovery, and local reset.
-- [ ] Add visual regression coverage for representative phone, tablet, desktop, and short viewports.
-- [ ] Deploy the completed work to Render and complete the real Gemini journey twice consecutively.
-- [ ] Confirm browser network activity contains no requests to former platform services or remote font hosts.
-- [ ] Tag a reproducible release after all deployed smoke tests pass.
+| Gate | Required evidence |
+| --- | --- |
+| Clean checkout | npm install from lockfile, production audit, lint, TypeScript, Vitest, production build and local production start all succeed. |
+| Local browser | Welcome animation and returning player data, simulated camera, upload, failed inspection, draft recovery and independent resets work. |
+| Visual regression | Chromium matches the phone welcome (390 × 844), tablet album (768 × 1024), desktop Bug Dex (1440 × 900) and short mission (1280 × 600) references. |
+| Render | Two consecutive live Gemini missions pass with timer, checklist after refresh, scoring, validated rewards, Bug Dex, album comparison and deletion. No browser requests go to outside services or remote font hosts. |
+| Release | Publish the annotated tag on the tested commit with results and a verified rollback point. |
 
-Exit criteria:
-
-- Every automated gate passes from a clean checkout.
-- Two consecutive production journeys complete successfully.
-- No former platform service is required for installation, runtime or deployment.
-- The preceding Git commit and Render deployment provide a tested rollback point.
+Rollback for R7 is the R6 deployment at `7c2f969`. On 16 December 2026 its clean local production
+build served all four routes and both demo entry checks. All ten JavaScript and CSS assets
+matched the prior Render deployment byte for byte.

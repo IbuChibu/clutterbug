@@ -1,4 +1,5 @@
 import type { ServerEntry } from "@tanstack/react-start/server-entry";
+import { version } from "../package.json";
 import { reportFailure, requestId } from "./lib/diagnostics.server";
 import { renderErrorPage } from "./lib/error-page";
 
@@ -6,6 +7,7 @@ function secureResponse(response: Response, id: string) {
   // Redirects can have immutable headers. Keep the original stream and cookies intact.
   const headers = new Headers(response.headers);
   headers.set("X-Request-ID", id);
+  headers.set("X-Clutterbug-Version", version);
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "same-origin");
   headers.set("Permissions-Policy", "camera=(self), microphone=(), geolocation=()");
