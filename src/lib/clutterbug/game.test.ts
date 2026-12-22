@@ -66,6 +66,7 @@ function changed(
     mission: {
       ...r.mission,
       space_type: options.space ?? "other",
+      mission_tags: options.tags ?? [],
       difficulty_rating: options.difficulty ?? 1,
     },
     evaluation: {
@@ -80,6 +81,7 @@ function changed(
 }
 const count = (n: number) => Array.from({ length: n }, (_, i) => ({ ...changed(), id: String(i) }));
 const EMPTY_GAME = { ...FRESH_GAME, missions: [] };
+const play = (ms: CompletedMission[]) => ms.reduce(addCompleted, EMPTY_GAME).missions;
 describe("Fresh game and levels", () => {
   it("starts personal games with only Lady Tidy and no earned XP", () => {
     expect(stats(freshGame("normal").missions)).toMatchObject({ xp: 0, level: 1, count: 0 });
@@ -131,8 +133,8 @@ describe("Deterministic bug discoveries", () => {
     expect(unlockProgress(5, [changed({ space: "dining" })])).toBe(1);
   });
   it("007 requires three completed missions", () => {
-    expect(discoveredBugs(count(2)).some((b) => b.id === 7)).toBe(false);
-    expect(discoveredBugs(count(3)).some((b) => b.id === 7)).toBe(true);
+    expect(discoveredBugs(play(count(2))).some((b) => b.id === 7)).toBe(false);
+    expect(discoveredBugs(play(count(3))).some((b) => b.id === 7)).toBe(true);
   });
   it("008 requires at most five minutes", () => {
     expect(unlockProgress(8, [changed({ elapsed: 301 })])).toBe(0);
@@ -142,9 +144,13 @@ describe("Deterministic bug discoveries", () => {
     expect(unlockProgress(10, [changed()])).toBe(0);
     expect(unlockProgress(10, [changed({ space: "bedroom" })])).toBe(1);
   });
-  it("012 requires at least 80% reduction", () => {
-    expect(discoveredBugs([changed({ improvement: 79 })]).some((b) => b.id === 12)).toBe(false);
-    expect(discoveredBugs([changed({ improvement: 80 })]).some((b) => b.id === 12)).toBe(true);
+  it("012 counts three independent 80% improvements", () => {
+    const ms = [79, 80, 81, 95].map((improvement, i) => ({
+      ...changed({ improvement }),
+      id: String(i),
+    }));
+    expect(unlockProgress(12, ms.slice(0, 3))).toBe(2);
+    expect(play(ms).at(-1)?.bugs).toEqual([12]);
   });
   it("013 requires an evening completion, not midday", () => {
     expect(unlockProgress(13, [changed({ date: "2026-11-29T12:00:00" })])).toBe(0);
@@ -163,42 +169,40 @@ describe("Deterministic bug discoveries", () => {
       ...changed({ space }),
       id: String(i),
     }));
-    expect(discoveredBugs(ms.slice(0, 4)).some((b) => b.id === 16)).toBe(false);
-    expect(discoveredBugs(ms).some((b) => b.id === 16)).toBe(true);
+    expect(discoveredBugs(play(ms.slice(0, 4))).some((b) => b.id === 16)).toBe(false);
+    expect(discoveredBugs(play(ms)).some((b) => b.id === 16)).toBe(true);
   });
   it("017 requires difficulty five", () => {
     expect(unlockProgress(17, [changed({ difficulty: 4 })])).toBe(0);
     expect(unlockProgress(17, [changed({ difficulty: 5 })])).toBe(1);
   });
   it("018 requires 20 missions", () => {
-    expect(discoveredBugs(count(19)).some((b) => b.id === 18)).toBe(false);
-    expect(discoveredBugs(count(20)).some((b) => b.id === 18)).toBe(true);
+    expect(discoveredBugs(play(count(19))).some((b) => b.id === 18)).toBe(false);
+    expect(discoveredBugs(play(count(20))).some((b) => b.id === 18)).toBe(true);
   });
   it("019 requires 10,000 lifetime XP", () => {
-    expect(discoveredBugs([changed({ xp: 9999 })]).some((b) => b.id === 19)).toBe(false);
-    expect(discoveredBugs([changed({ xp: 10000 })]).some((b) => b.id === 19)).toBe(true);
+    expect(discoveredBugs(play([changed({ xp: 9999 })])).some((b) => b.id === 19)).toBe(false);
+    expect(discoveredBugs(play([changed({ xp: 10000 })])).some((b) => b.id === 19)).toBe(true);
   });
   it("020 requires all other 19 bugs", () => {
-    const ms = count(20);
-    const first = ms[0];
-    if (!first) throw new Error();
-    ms[0] = changed({
-      space: "workspace",
-      tags: ["paperwork", "clothing", "shelf", "cables", "drawer"],
-      difficulty: 4,
-      improvement: 80,
-      xp: 100,
-      elapsed: 300,
-      date: "2026-11-29T19:00:00",
-    });
-    ms[1] = changed({ space: "bedroom", difficulty: 5, xp: 10000 });
-    ms[2] = changed({ space: "kitchen" });
-    ms[3] = changed({ space: "living_room" });
-    ms[4] = changed({ space: "bathroom" });
-    expect(unlockProgress(20, ms)).toBe(19);
-    expect(discoveredBugs(ms)).toHaveLength(20);
-    ms[0] = { ...first, id: "first" };
-    expect(discoveredBugs(ms).some((b) => b.id === 20)).toBe(false);
+    const ms = Array.from({ length: 21 }, (_, i) => ({
+      ...changed({
+        space: ["workspace", "bedroom", "kitchen", "living_room", "bathroom"][i % 5]!,
+        tags: ["paperwork", "clothing", "shelf", "cables", "drawer"],
+        difficulty: i % 2 ? 4 : 5,
+        improvement: 80,
+        xp: i === 0 ? 10000 : 100,
+        elapsed: 300,
+        date: "2026-11-29T19:00:00",
+      }),
+      id: String(i),
+    }));
+    const played = play(ms);
+    expect(played.every((m) => m.bugs.length <= 1)).toBe(true);
+    expect(unlockProgress(20, played.slice(0, 19))).toBe(18);
+    expect(unlockProgress(20, played.slice(0, 20))).toBe(19);
+    expect(played.at(-1)?.bugs).toEqual([20]);
+    expect(discoveredBugs(played)).toHaveLength(20);
   });
 });
 describe("Mission deletion", () => {
@@ -213,9 +217,9 @@ describe("Mission deletion", () => {
     expect(preview.after).toMatchObject({ xp: 200, level: 1 });
     expect(preview.relocked.map((bug) => bug.id)).toEqual([7]);
     expect(game.missions).toHaveLength(3);
-    const last = previewDeletion([record()], "first");
+    const last = previewDeletion(play([record()]), "first");
     assert(last);
-    expect(last.relocked.map((bug) => bug.id)).toEqual([2, 15]);
+    expect(last.relocked.map((bug) => bug.id)).toEqual([2]);
     expect(discoveredBugs(last.missions).map((bug) => bug.id)).toEqual([1]);
   });
 
@@ -225,9 +229,9 @@ describe("Mission deletion", () => {
       .reduce(addCompleted, EMPTY_GAME);
     const preview = previewDeletion(game.missions, "first");
     assert(preview);
-    expect(preview.relocked).toEqual([]);
+    expect(preview.relocked.map((b) => b.id)).toEqual([15]);
     expect(preview.missions.map((m) => [m.id, m.bugs])).toEqual([
-      ["second", [2, 15]],
+      ["second", [2]],
       ["third", []],
       ["fourth", [7]],
     ]);
@@ -276,9 +280,38 @@ describe("Verified, once-only mission awards", () => {
     expect(twice.missions).toHaveLength(1);
     expect(stats(twice.missions).xp).toBe(100);
   });
-  it("allows multiple bugs to be discovered in one mission", () => {
-    expect(addCompleted(EMPTY_GAME, record()).missions[0]?.bugs).toEqual([2, 15]);
+  it("caps discoveries and carries qualifying goals forward", () => {
+    const missions = play([
+      record(),
+      record({ id: "b" }),
+      record({ id: "c" }),
+      { ...changed(), id: "d" },
+    ]);
+    expect(missions.map((m) => m.bugs)).toEqual([[2], [], [7], [15]]);
+    expect(discoveredBugs(missions.slice(0, 3)).map((b) => b.id)).toEqual([1, 2, 7]);
   });
+  it("prefers contextual evidence over milestones in the demo", () => {
+    const demo = addCompleted(freshGame("demo"), record());
+    expect(demo.missions.at(-1)?.bugs).toEqual([2]);
+    expect(addCompleted(demo, record({ id: "second" })).missions.at(-1)?.bugs).toEqual([7]);
+  });
+  it("requires an original tag and a verified result, counting each mission once", () => {
+    const m = changed({ tags: ["paperwork", "paperwork", "clothing"] });
+    m.mission.mission_tags = ["paperwork"];
+    expect(unlockProgress(4, [m])).toBe(0);
+    expect(unlockProgress(3, [m])).toBe(1);
+    expect(play([m, { ...m, id: "again" }]).at(-1)?.bugs).toEqual([3]);
+    expect(unlockProgress(8, [changed({ elapsed: 0 })])).toBe(0);
+  });
+  it.each(["incomplete", "unverifiable", "partially_completed"] as const)(
+    "does not discover from %s tasks alone",
+    (status) => {
+      const m = record();
+      m.evaluation.objectives_evaluation[0]!.status = status;
+      expect(play([m])[0]?.bugs).toEqual([]);
+      expect(unlockProgress(2, [m])).toBe(0);
+    },
+  );
   it("rewards verified partial improvement without needing perfect completion", () => {
     const r = record();
     r.evaluation.objectives_evaluation = [

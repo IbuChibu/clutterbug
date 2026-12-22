@@ -63,7 +63,7 @@ reports a failure even if an individual request already returned a result.
 
 The album and provider both use `previewDeletion` to calculate the remaining missions, XP, level
 and lost discoveries. The calculation keeps earlier records and replays later missions in order,
-so the first remaining qualifying mission gets credit for each discovery.
+including any changes to which ready bug gets the next available award.
 
 On confirmation the provider writes the new save, deletes both photos in one IndexedDB transaction
 and updates the screen. A failed save leaves the photos untouched. If the transaction fails, the
@@ -114,7 +114,16 @@ rules. AI never chooses a bug or level. The provider supplies evidence-oriented 
 validated server code calculates bounded XP, and pure game functions calculate cumulative progress
 and discoveries.
 
-The live bug catalogue and its tests define unlock criteria.
+The live bug catalogue and its tests define unlock criteria. Each new record stores
+`discoveryRules: "paced"` and the local completion hour for stable evening credit.
+Missing rule markers on older saves mean `classic`. Replay derives awards under the
+corresponding rules and ignores saved bug IDs. The collection reads the replayed awards.
+Progress can reach a target before the player receives that bug.
+
+New inspection responses use five evidence tags (paperwork, clothing, cables, shelf and
+drawer). The server keeps only unique tags present in the original mission when at least
+one task was completed. Gemini judges which specific tasks support each tag. The game
+checks the tag against both records and counts each matching mission once.
 
 ## Demo fallback
 

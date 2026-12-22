@@ -18,6 +18,13 @@ export const Route = createFileRoute("/bug-dex")({
     ),
   component: BugDex,
 });
+function progressHint(id: number, remaining: number) {
+  if (remaining === 0)
+    return "Ready! Finish a verified task in another mission to welcome one waiting friend.";
+  const unit = id === 19 ? "XP" : id === 20 ? "bugs" : id === 16 ? "spaces" : "missions";
+  return `${remaining} more ${remaining === 1 && unit !== "XP" ? unit.slice(0, -1) : unit} to go!`;
+}
+
 function BugDex() {
   const { state } = useGame();
   const discovered = discoveredBugs(state.missions);
@@ -109,7 +116,7 @@ function BugDex() {
                 variant="ghost"
                 className="dex-entry"
                 onClick={() => setSelected(b.id)}
-                title={`${b.condition} Progress: ${Math.min(unlockProgress(b.id, state.missions), b.target)}/${b.target}`}
+                title={ids.has(b.id) ? b.name : b.condition}
                 aria-label={`Entry ${String(b.id).padStart(3, "0")}, ${ids.has(b.id) ? b.name : "undiscovered"}, ${b.rarity}. ${b.condition}`}
               >
                 <span className="dex-number">#{String(b.id).padStart(3, "0")}</span>
@@ -132,17 +139,11 @@ function BugDex() {
                     Progress: {Math.min(b.target, unlockProgress(b.id, state.missions))}/{b.target}
                   </p>
                   <p className="font-pixel text-base mt-2">
-                    {Math.max(0, b.target - unlockProgress(b.id, state.missions))}{" "}
-                    {b.id === 19
-                      ? "XP"
-                      : b.id === 12
-                        ? "percentage points"
-                        : b.id === 20
-                          ? "discoveries"
-                          : "little steps"}{" "}
-                    to go!
+                    {progressHint(
+                      b.id,
+                      Math.max(0, b.target - unlockProgress(b.id, state.missions)),
+                    )}
                   </p>
-                  <p className="text-xs text-muted-foreground mt-1">Keep going, little explorer.</p>
                 </>
               )}
             </HoverCardContent>
@@ -171,7 +172,13 @@ function BugDex() {
             ENTRY #{String(selected ?? 0).padStart(3, "0")} —{" "}
             {ids.has(selected ?? 0) ? "DISCOVERED" : "UNDISCOVERED"}
           </DialogTitle>
-          <DialogDescription>{bug?.condition}</DialogDescription>
+          <DialogDescription>
+            {mission?.source === "sample"
+              ? "Demo companion"
+              : mission?.discoveryRules === "classic"
+                ? "Collected under the original discovery rules."
+                : bug?.condition}
+          </DialogDescription>
           {bug && (
             <>
               <BugSprite id={bug.id} silhouette={!ids.has(bug.id)} />
@@ -195,25 +202,17 @@ function BugDex() {
                     <span>Unlock progress</span>
                     <strong>
                       {progress} / {bug.target}
-                      {bug.id === 12 ? "%" : bug.id === 19 ? " XP" : ""}
+                      {bug.id === 19 ? " XP" : ""}
                     </strong>
                   </div>
                   <p className="font-pixel text-xl my-2">
-                    {bug.target - progress}{" "}
-                    {bug.id === 12
-                      ? "percentage points"
-                      : bug.id === 19
-                        ? "XP"
-                        : bug.id === 20
-                          ? "discoveries"
-                          : bug.target > 1
-                            ? "little victories"
-                            : "little victory"}{" "}
-                    to go!
+                    {progressHint(bug.id, bug.target - progress)}
                   </p>
-                  <p className="text-sm text-muted-foreground">
-                    No rush, explorer. Every little step brings you closer.
-                  </p>
+                  {progress < bug.target && (
+                    <p className="text-sm text-muted-foreground">
+                      Finish at least one verified task to discover up to one bug per mission.
+                    </p>
+                  )}
                 </>
               )}
               <Button variant="pixelSecondary" onClick={() => setSelected(null)}>

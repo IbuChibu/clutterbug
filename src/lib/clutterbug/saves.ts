@@ -54,6 +54,8 @@ const completed = z.object({
   mission,
   evaluation: evaluationSchema,
   completedAt: z.iso.datetime({ offset: true }),
+  discoveryRules: z.enum(["classic", "paced"]).default("classic"),
+  completionHour: z.number().int().min(0).max(23).optional(),
   elapsedSeconds: z.number().int().nonnegative(),
   source: z.enum(["sample", "demo-recovery"]).optional(),
 });
@@ -77,6 +79,8 @@ function restore(mode: GameMode, saved: z.infer<typeof game>): GameState {
       mission: record.mission,
       evaluation: validateEvaluation(record.mission, record.evaluation),
       completedAt: record.completedAt,
+      discoveryRules: record.discoveryRules,
+      ...(record.completionHour !== undefined && { completionHour: record.completionHour }),
       elapsedSeconds: record.elapsedSeconds,
       bugs: [],
       ...(record.source && { source: record.source }),

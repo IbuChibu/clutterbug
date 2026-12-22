@@ -78,6 +78,9 @@ so buying a plant does not make a player's level go backwards.
 
 ### R8 — Evidence-based bug progression
 
+Implemented locally. See [R8 checks](MILESTONES.md#r8--evidence-based-bug-progression)
+and the [discovery rules](PRODUCT.md#bug-discoveries).
+
 - Define a small set of evidence tags returned by Gemini.
 - Add deterministic unlock rules for the first group of harder bugs.
 - Show progress and explanations in Bug Dex.
@@ -127,7 +130,6 @@ so buying a plant does not make a player's level go backwards.
 
 ## Open decisions
 
-- Which five or six evidence tags should define the first harder unlocks?
 - Should Bug Cam scan a still image first, or is a live camera experience essential to the concept?
 - Should the tank begin as a CSS/SVG scene or use a 3D rendering library immediately?
 - What decoration currency feels rewarding without making XP confusing?

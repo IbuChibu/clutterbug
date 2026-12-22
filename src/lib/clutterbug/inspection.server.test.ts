@@ -30,6 +30,27 @@ function evaluate(changes: Partial<typeof report>) {
 describe("Inspection evidence before rewards", () => {
   afterEach(() => vi.restoreAllMocks());
 
+  it("counts only original, verified evidence once and excludes partial-only reports", async () => {
+    const result = await evaluate({ verified_mission_tags: ["paperwork", "paperwork", "cables"] });
+    expect(result.verified_mission_tags).toEqual(["paperwork"]);
+    const partial = await evaluate({
+      objectives_evaluation: objectives.map((o) => ({
+        ...o,
+        status: "partially_completed",
+        completion_fraction: 0.5,
+      })),
+    });
+    expect(partial.total_xp_earned).toBeGreaterThan(0);
+    expect(partial.verified_mission_tags).toEqual([]);
+  });
+
+  it("rejects evidence outside the five supported tags", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await expect(evaluate({ verified_mission_tags: ["legendary"] })).rejects.toThrow(
+      "unusable result",
+    );
+  });
+
   it.each(["mission", "evaluation"])(
     "keeps malformed %s data out of errors and diagnostics",
     async (operation) => {

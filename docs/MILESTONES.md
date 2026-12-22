@@ -1,5 +1,23 @@
 # Clutterbug milestones
 
+## R8 — Evidence-based bug progression
+
+1. Count verified progress across missions. Keep early room discoveries accessible and
+   require repeated specialist, speed, difficulty and quality achievements.
+2. Award at most one new companion per eligible mission. Prefer a matching room or task,
+   carry other completed goals forward and count actual discoveries toward King Clutterbug.
+3. Replay historical records under their original rules. Preserve demo starters, XP,
+   local photos and drafts. Rebuild later awards after deletion.
+4. Explain ready goals on Home and in Bug Dex. Test collisions, evidence, save replay,
+   deletion, the final companion and both game modes.
+
+Local verification on 22 December 2026
+
+- All 130 unit tests, lint, TypeScript and the production build passed.
+- Ten of twelve browser tests passed, including a demo desk save with a ready Busy Bee.
+  The tablet Album and desktop Dex screenshots differed only within native select controls.
+  Reference images were retained. Live Gemini and deployment verification remain open.
+
 The [product guide](PRODUCT.md) defines the player experience. [Development](DEVELOPMENT.md)
 covers local checks and the Render service. The [roadmap](ROADMAP.md) defines the post-release
 product direction. The annotated release tag records the tested revision, live results and

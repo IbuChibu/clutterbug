@@ -43,6 +43,8 @@ export interface CompletedMission {
   completedAt: string;
   elapsedSeconds: number;
   bugs: number[];
+  discoveryRules?: "classic" | "paced";
+  completionHour?: number;
   source?: "sample" | "demo-recovery";
   samplePhotos?: { before: string; after: string };
 }
@@ -251,9 +253,9 @@ export const BUGS: {
     id: 3,
     name: "Paper Muncher",
     rarity: "common",
-    condition: "Successfully organise scattered paperwork.",
+    condition: "Organise paperwork in two missions.",
     personality: "A librarian at heart. Loves a neat paper pile (and a little nibble).",
-    target: 1,
+    target: 2,
   },
   {
     id: 4,
@@ -275,9 +277,9 @@ export const BUGS: {
     id: 6,
     name: "Shelf Snail",
     rarity: "common",
-    condition: "Successfully organise a shelf or bookcase.",
+    condition: "Organise shelves or bookcases in two missions.",
     personality: "Takes life one shelf at a time. Slow progress is still progress.",
-    target: 1,
+    target: 2,
   },
   {
     id: 7,
@@ -291,65 +293,65 @@ export const BUGS: {
     id: 8,
     name: "Speedy Hopper",
     rarity: "uncommon",
-    condition: "Complete a mission within five minutes.",
+    condition: "Finish two missions in five minutes or less.",
     personality: "A quick-footed optimist. Small missions are his favourite kind of adventure.",
-    target: 1,
+    target: 2,
   },
   {
     id: 9,
     name: "Cable Crawler",
     rarity: "uncommon",
-    condition: "Successfully organise tangled cables.",
+    condition: "Organise tangled cables in two missions.",
     personality: "A knot-unravelling genius with a remarkably tidy charging station.",
-    target: 1,
+    target: 2,
   },
   {
     id: 10,
     name: "Cosy Caterpillar",
     rarity: "uncommon",
-    condition: "Complete a bedroom tidying mission.",
+    condition: "Tidy a bedroom twice.",
     personality: "A sleepy little homebody. A cosy corner is all she needs.",
-    target: 1,
+    target: 2,
   },
   {
     id: 11,
     name: "Drawer Digger",
     rarity: "uncommon",
-    condition: "Successfully organise a drawer or cupboard.",
+    condition: "Organise drawers or cupboards in two missions.",
     personality: "An intrepid explorer of forgotten drawers and long-lost treasures.",
-    target: 1,
+    target: 2,
   },
   {
     id: 12,
     name: "Glow-Up Butterfly",
     rarity: "rare",
-    condition: "Achieve at least 80% clutter reduction in one mission.",
+    condition: "Reduce clutter by at least 80% in three missions.",
     personality: "Proof that wonderful transformations start with tiny steps.",
-    target: 80,
+    target: 3,
   },
   {
     id: 13,
     name: "Night Firefly",
     rarity: "rare",
-    condition: "Complete an evening mission.",
+    condition: "Finish three missions at or after 6 pm.",
     personality: "A gentle night light who makes late-night tidying a little more magical.",
-    target: 1,
+    target: 3,
   },
   {
     id: 14,
     name: "Dust Buster",
     rarity: "rare",
-    condition: "Complete a difficulty-four mission.",
+    condition: "Complete three difficulty-four missions.",
     personality: "A brave dust detective. No daunting corner can dim his determination.",
-    target: 1,
+    target: 3,
   },
   {
     id: 15,
     name: "Perfect Cricket",
     rarity: "rare",
-    condition: "Earn all available XP in a mission.",
+    condition: "Earn full XP on every task in three missions.",
     personality: "Celebrates your best with an enthusiastic, slightly off-key chirp.",
-    target: 1,
+    target: 3,
   },
   {
     id: 16,
@@ -363,9 +365,9 @@ export const BUGS: {
     id: 17,
     name: "Chaos Crusher",
     rarity: "epic",
-    condition: "Complete a difficulty-five mission.",
+    condition: "Complete three difficulty-five missions.",
     personality: "Looks tough, gives great hugs. The biggest messes are his favourite quests.",
-    target: 1,
+    target: 3,
   },
   {
     id: 18,
@@ -387,7 +389,7 @@ export const BUGS: {
     id: 20,
     name: "King Clutterbug",
     rarity: "legendary",
-    condition: "Discover all other 19 bugs.",
+    condition: "Collect the other 19 bugs, then complete one more mission.",
     personality: "The legendary friend at the end of the trail. His kingdom is built on kindness.",
     target: 19,
   },
@@ -411,81 +413,110 @@ function normalize(s: string) {
     .trim()
     .replace(/[\s-]+/g, "_");
 }
-function tags(m: CompletedMission, values: string[]) {
-  return m.evaluation.verified_mission_tags.some((t) => values.includes(normalize(t)));
-}
-export function unlockProgress(id: number, missions: CompletedMission[]): number {
-  const ms = missions.filter(
-    (m) => m.evaluation.same_space && m.evaluation.percentage_improvement > 0,
+const evidenceTags: Record<number, string[]> = {
+  3: ["paperwork", "papers", "organised_paperwork", "organized_paperwork"],
+  4: ["clothing", "laundry", "organised_clothing", "organized_clothing"],
+  6: ["shelf", "bookcase", "shelves", "organised_shelf", "organized_shelf"],
+  9: ["cables", "tangled_cables", "organised_cables", "organized_cables"],
+  11: ["drawer", "cupboard", "organised_drawer", "organized_drawer"],
+};
+
+function qualifies(m: CompletedMission) {
+  return (
+    m.evaluation.same_space &&
+    m.evaluation.percentage_improvement > 0 &&
+    m.evaluation.total_xp_earned > 0 &&
+    m.evaluation.objectives_evaluation.some((o) => o.status === "completed" && o.xp_awarded > 0)
   );
-  const s = stats(ms);
-  const has = (fn: (m: CompletedMission) => boolean) => (ms.some(fn) ? 1 : 0);
+}
+
+function matches(id: number, m: CompletedMission, classic = false) {
+  const { mission, evaluation } = m;
+  const tags = evidenceTags[id];
+  if (tags) {
+    const verified = evaluation.verified_mission_tags.some((t) => tags.includes(normalize(t)));
+    return verified && (classic || mission.mission_tags.some((t) => tags.includes(normalize(t))));
+  }
+  const space = normalize(mission.space_type);
+  switch (id) {
+    case 2:
+      return ["workspace", "office", "desk", "home_office"].includes(space);
+    case 5:
+      return ["kitchen", "dining", "dining_room"].includes(space);
+    case 8:
+      return (classic || m.elapsedSeconds > 0) && m.elapsedSeconds <= 300;
+    case 10:
+      return space === "bedroom";
+    case 12:
+      return evaluation.percentage_improvement >= 80;
+    case 13:
+      return (m.completionHour ?? new Date(m.completedAt).getHours()) >= 18;
+    case 14:
+      return mission.difficulty_rating === 4;
+    case 15:
+      return (
+        evaluation.max_possible_xp > 0 &&
+        evaluation.total_xp_earned === evaluation.max_possible_xp &&
+        (classic || evaluation.objectives_evaluation.every((o) => o.status === "completed"))
+      );
+    case 17:
+      return mission.difficulty_rating === 5;
+    default:
+      return false;
+  }
+}
+
+export function discoveredBugs(missions: CompletedMission[]) {
+  // Only addCompleted and the bundled samples populate these IDs. Saves replay the evidence.
+  const owned = new Set([1, ...missions.flatMap((m) => m.bugs)]);
+  return BUGS.filter((b) => owned.has(b.id));
+}
+
+function progress(id: number, history: CompletedMission[], classic = false) {
+  if (id === 19) return stats(history).xp;
+  if (id === 20) return discoveredBugs(history).filter((b) => b.id !== 20).length;
+  const eligible = classic ? history : history.filter(qualifies);
   switch (id) {
     case 1:
       return 1;
     case 7:
     case 18:
-      return s.count;
-    case 2:
-      return has((m) =>
-        ["workspace", "office", "desk", "home_office"].includes(normalize(m.mission.space_type)),
-      );
-    case 3:
-      return has((m) =>
-        tags(m, ["paperwork", "papers", "organised_paperwork", "organized_paperwork"]),
-      );
-    case 4:
-      return has((m) =>
-        tags(m, ["clothing", "laundry", "organised_clothing", "organized_clothing"]),
-      );
-    case 5:
-      return has((m) =>
-        ["kitchen", "dining", "dining_room"].includes(normalize(m.mission.space_type)),
-      );
-    case 6:
-      return has((m) =>
-        tags(m, ["shelf", "bookcase", "shelves", "organised_shelf", "organized_shelf"]),
-      );
-    case 8:
-      return has((m) => m.elapsedSeconds <= 300);
-    case 9:
-      return has((m) =>
-        tags(m, ["cables", "tangled_cables", "organised_cables", "organized_cables"]),
-      );
-    case 10:
-      return has((m) => normalize(m.mission.space_type) === "bedroom");
-    case 11:
-      return has((m) => tags(m, ["drawer", "cupboard", "organised_drawer", "organized_drawer"]));
-    case 12:
-      return s.best;
-    case 13:
-      return has((m) => {
-        const h = new Date(m.completedAt).getHours();
-        return h >= 18;
-      });
-    case 14:
-      return has((m) => m.mission.difficulty_rating === 4);
-    case 15:
-      return has(
-        (m) =>
-          m.evaluation.max_possible_xp > 0 &&
-          m.evaluation.total_xp_earned === m.evaluation.max_possible_xp,
-      );
+      return eligible.length;
     case 16:
-      return s.spaces;
-    case 17:
-      return has((m) => m.mission.difficulty_rating === 5);
-    case 19:
-      return s.xp;
-    case 20:
-      return BUGS.filter((b) => b.id !== 20 && unlockProgress(b.id, ms) >= b.target).length;
+      return stats(eligible).spaces;
     default:
-      return 0;
+      return eligible.filter((m) => matches(id, m, classic)).length;
   }
 }
-export function discoveredBugs(missions: CompletedMission[]) {
-  return BUGS.filter((b) => unlockProgress(b.id, missions) >= b.target);
+
+export function unlockProgress(id: number, missions: CompletedMission[]) {
+  return progress(id, missions);
 }
+
+// Replay pre-R8 saves without trusting their stored award lists.
+function classicAwards(history: CompletedMission[], owned: Set<number>) {
+  const awards = BUGS.filter((b) => {
+    if (owned.has(b.id) || b.id === 20) return false;
+    const target = [7, 16, 18, 19].includes(b.id) ? b.target : 1;
+    return progress(b.id, history, true) >= target;
+  }).map((b) => b.id);
+  if (!owned.has(20) && owned.size + awards.length === 19) awards.push(20);
+  return awards;
+}
+
+function getNextUnlock(missions: CompletedMission[], record: CompletedMission) {
+  if (!qualifies(record)) return;
+  const owned = new Set(discoveredBugs(missions).map((b) => b.id));
+  const history = [...missions, record];
+  const ready = BUGS.filter((b) => !owned.has(b.id) && unlockProgress(b.id, history) >= b.target);
+  // Prefer a specific task or room over general milestones. Dex order breaks ties.
+  return (
+    ready.find((b) => evidenceTags[b.id] && matches(b.id, record)) ??
+    ready.find((b) => [2, 5, 10].includes(b.id) && matches(b.id, record)) ??
+    ready[0]
+  );
+}
+
 export function addCompleted(state: GameState, record: CompletedMission): GameState {
   if (
     !record.evaluation.same_space ||
@@ -493,11 +524,24 @@ export function addCompleted(state: GameState, record: CompletedMission): GameSt
     state.missions.some((m) => m.id === record.id)
   )
     return state;
-  const before = new Set(discoveredBugs(state.missions).map((b) => b.id));
-  const bugs = discoveredBugs([...state.missions, record])
-    .filter((b) => !before.has(b.id))
-    .map((b) => b.id);
-  return { ...state, draft: null, missions: [...state.missions, { ...record, bugs }] };
+  const discoveryRules = record.discoveryRules ?? "paced";
+  const completed = {
+    ...record,
+    discoveryRules,
+    bugs: [],
+    completionHour: record.completionHour ?? new Date(record.completedAt).getHours(),
+  };
+  const next = discoveryRules === "paced" ? getNextUnlock(state.missions, completed) : undefined;
+  const bugs =
+    discoveryRules === "classic"
+      ? classicAwards(
+          [...state.missions, completed],
+          new Set(discoveredBugs(state.missions).map((b) => b.id)),
+        )
+      : next
+        ? [next.id]
+        : [];
+  return { ...state, draft: null, missions: [...state.missions, { ...completed, bugs }] };
 }
 
 export function previewDeletion(missions: CompletedMission[], id: string) {

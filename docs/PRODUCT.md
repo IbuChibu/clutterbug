@@ -64,7 +64,27 @@ examples into a personal save.
 
 Before deleting an earned mission, show the player which photos, XP, levels and discoveries they
 will lose. After confirmation, remove both photos and the mission, then recalculate progress
-and attribute discoveries to the earliest remaining qualifying mission. Lady Tidy always stays.
+and replay the remaining missions in order. Lady Tidy always stays.
+
+## Bug discoveries
+
+Each new mission can welcome one bug at most. A verified improvement with at least one
+fully completed task earning XP counts. Partial work still earns its verified XP.
+The game prioritises a matching task, then a matching space, then other ready goals in
+Dex order. Goals that reach their target together stay ready until awarded. A player
+can see their progress by opening a locked entry.
+
+- A first workspace, kitchen or dining mission, or verified clothing tidy can earn a friend.
+- Paperwork, shelves, cables, drawers, bedrooms and quick finishes each take two matching
+  missions. Quick finishes take between one second and five minutes.
+- Busy Bee needs three missions. Rare bugs need three matching results each, and Chaos
+  Crusher needs three difficulty-five missions.
+- Rainbow Moth needs five space types, Queen Bee needs 20 missions and Golden Scarab needs
+  10,000 lifetime XP. After collecting the other 19 bugs, finish another qualifying mission
+  for King Clutterbug.
+
+Existing discoveries keep their original rules. The two demo stories retain their three
+starter awards. A first qualifying demo desk mission can earn Desk Beetle while Busy Bee waits.
 
 ## Demo photographs
 

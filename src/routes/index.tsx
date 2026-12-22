@@ -29,8 +29,9 @@ function Home() {
   const s = stats(state.missions);
   const bugs = discoveredBugs(state.missions);
   const [selected, setSelected] = useState<CompletedMission | null>(null);
-  // King Clutterbug arrives automatically with the last other discovery.
-  const closest = BUGS.filter((b) => b.id !== 20 && !bugs.some((x) => x.id === b.id)).sort(
+  const closest = BUGS.filter(
+    (b) => (b.id !== 20 || bugs.length === 19) && !bugs.some((x) => x.id === b.id),
+  ).sort(
     (a, b) =>
       unlockProgress(b.id, state.missions) / b.target -
       unlockProgress(a.id, state.missions) / a.target,
@@ -126,7 +127,11 @@ function Home() {
             <Link to="/bug-dex">
               <div>
                 <span className="home-small-label">NEXT LITTLE FRIEND</span>
-                <p>{closest.condition}</p>
+                <p>
+                  {unlockProgress(closest.id, state.missions) >= closest.target
+                    ? "A friend is ready! Complete another verified task in your next mission."
+                    : closest.condition}
+                </p>
               </div>
               <ArrowRight className="size-4 shrink-0" />
             </Link>

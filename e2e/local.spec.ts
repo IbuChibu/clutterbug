@@ -1,4 +1,44 @@
 import { expect, test, type Page } from "@playwright/test";
+import {
+  DEMO_RECOVERY_EVALUATION,
+  DEMO_RECOVERY_MISSION,
+} from "../src/lib/clutterbug/demo-recovery";
+
+test("demo desk earns one bug and keeps Busy Bee ready after reload", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?demo=true");
+  await page.evaluate(
+    (record) => {
+      localStorage.setItem(
+        "clutterbug-demo-save-v2",
+        JSON.stringify({
+          version: 2,
+          mode: "demo",
+          name: "Explorer",
+          draft: null,
+          missions: [record],
+        }),
+      );
+    },
+    {
+      id: "desk",
+      discoveryRules: "paced",
+      completedAt: "2026-12-01T12:00:00Z",
+      elapsedSeconds: 120,
+      mission: DEMO_RECOVERY_MISSION,
+      evaluation: DEMO_RECOVERY_EVALUATION,
+      bugs: [7, 20],
+    },
+  );
+  await page.goto("/bug-dex?demo=true");
+  await expect(page.getByRole("button", { name: /Entry 002, Desk Beetle/ })).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: /Entry 007, undiscovered/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Ready!");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /Entry 003, undiscovered/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("1 / 2");
+});
 
 async function enter(page: Page) {
   const button = page.getByRole("button", { name: "Enter Clutterbug" });

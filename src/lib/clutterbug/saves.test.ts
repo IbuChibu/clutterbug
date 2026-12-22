@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEMO_RECOVERY_MISSION, DEMO_RECOVERY_EVALUATION } from "./demo-recovery";
-import { freshGame, stats, type CompletedMission } from "./game";
+import { addCompleted, freshGame, stats, type CompletedMission } from "./game";
 import { loadGame, saveGame } from "./saves";
 import { generateMission } from "./api";
 
@@ -45,6 +45,20 @@ describe("versioned local saves", () => {
     expect(stats(game.missions)).toMatchObject({ xp: 175, count: 1, level: 1 });
     expect(localStorage.getItem(key)).toBeNull();
     expect(loadGame("normal")).toEqual(game);
+  });
+
+  it("replays pre-R8 awards and caps later discoveries without trusting stored IDs", () => {
+    const storageKey = "clutterbug-save-v2";
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({ ...old, version: 2, mode: "normal", draft: null, missions: [personal] }),
+    );
+    const restored = loadGame("normal");
+    expect(restored.missions[0]?.bugs).toEqual([2, 3, 12, 15]);
+    const state = addCompleted(restored, { ...personal, id: "new", elapsedSeconds: 120 });
+    expect(state.missions[1]?.bugs).toEqual([]);
+    saveGame("normal", state);
+    expect(loadGame("normal")).toEqual(state);
   });
 
   it("leaves an empty legacy profile empty, including on subsequent loads", () => {
