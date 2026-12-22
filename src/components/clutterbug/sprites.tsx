@@ -352,7 +352,15 @@ export function BugSprite({
       {rows.flatMap((r, y) =>
         [...r].map((c, x) =>
           c === "." ? null : (
-            <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" className={`sprite-${c}`} />
+            <rect
+              key={`${x}-${y}`}
+              x={x}
+              y={y}
+              width="1"
+              height="1"
+              className={`sprite-${c}`}
+              data-antenna={id === 1 && y === 0 ? (x < 8 ? "left" : "right") : undefined}
+            />
           ),
         ),
       )}

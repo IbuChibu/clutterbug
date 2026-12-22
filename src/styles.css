@@ -162,15 +162,45 @@
   animation: none;
 }
 .welcome-bug {
+  position: relative;
   width: clamp(112px, 30vw, 156px);
   margin-bottom: 22px;
-  filter: drop-shadow(6px 7px 0 color-mix(in oklch, var(--border) 70%, transparent));
-  animation: welcome-bug 1100ms 100ms both cubic-bezier(0.2, 0.8, 0.2, 1);
-  transform-origin: 50% 90%;
+  animation: welcome-bug 900ms both ease-out;
+  transform-origin: 50% 94%;
 }
 .welcome-bug .bug-sprite {
   width: 100%;
   height: auto;
+  filter: drop-shadow(6px 7px 0 color-mix(in oklch, var(--border) 70%, transparent));
+}
+/* A one-pixel flick on Lady Tidy's grid, with a long pause between greetings. */
+.welcome-bug [data-antenna] {
+  --inward: 1px;
+  animation: welcome-twitch 4.8s 760ms steps(1, end) infinite;
+}
+.welcome-bug [data-antenna="right"] {
+  --inward: -1px;
+  animation-delay: 840ms;
+}
+.welcome-bug::before,
+.welcome-bug::after {
+  position: absolute;
+  bottom: 8%;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  background: var(--ochre);
+  box-shadow:
+    9px -9px var(--rose),
+    -6px 6px var(--ochre);
+  content: "";
+  opacity: 0;
+  animation: welcome-pop 420ms 405ms steps(6);
+}
+.welcome-bug::after {
+  right: 0;
+  left: auto;
+  scale: -1 1;
 }
 .welcome-stars {
   position: absolute;
@@ -181,11 +211,32 @@
   color: var(--ochre);
   font-family: var(--font-pixel);
   font-size: clamp(22px, 5vw, 34px);
-  animation: welcome-sparkle 900ms 350ms both ease-out;
+}
+.welcome-stars span {
+  animation: welcome-sparkle 520ms 405ms both ease-out;
 }
 .welcome-stars span:nth-child(2) {
   color: var(--rose);
   font-size: 1.5em;
+  animation-delay: 485ms;
+}
+.welcome-stars span:last-child {
+  animation-delay: 565ms;
+}
+@media (max-height: 800px) {
+  .welcome-bug,
+  .welcome-stars {
+    grid-area: 1 / 1;
+  }
+  .welcome-stars {
+    position: relative;
+    align-self: start;
+    top: 15%;
+    gap: clamp(140px, 38vw, 200px);
+  }
+  .welcome-stars span:nth-child(2) {
+    display: none;
+  }
 }
 .welcome-lockup {
   animation: welcome-copy 600ms 450ms both ease-out;
@@ -216,7 +267,11 @@
   min-width: min(300px, 84vw);
   min-height: 54px;
   font-size: 20px;
-  animation: welcome-button 500ms 850ms both cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: welcome-button 540ms 760ms backwards ease-out;
+}
+.welcome-enter:focus-visible {
+  /* Keyboard users can enter before the reveal finishes. */
+  opacity: 1 !important;
 }
 .welcome-hint {
   margin-top: 24px;
@@ -229,18 +284,47 @@
 @keyframes welcome-bug {
   0% {
     opacity: 0;
-    transform: translateY(28px) scale(0.76) rotate(-5deg);
+    transform: translateY(-56px) rotate(-9deg);
+    animation-timing-function: ease-in;
   }
-  58% {
+  22% {
     opacity: 1;
-    transform: translateY(-8px) scale(1.04) rotate(3deg);
   }
-  78% {
-    transform: translateY(2px) scale(0.98) rotate(-1deg);
+  45% {
+    transform: scale(1.06, 0.93);
+  }
+  68% {
+    transform: translateY(-10px) rotate(3deg);
+    animation-timing-function: ease-in;
+  }
+  87% {
+    transform: scale(1.02, 0.98);
   }
   100% {
+    transform: none;
+  }
+}
+@keyframes welcome-twitch {
+  0%,
+  5%,
+  100% {
+    transform: none;
+  }
+  2% {
+    transform: translateX(var(--inward));
+  }
+  4% {
+    transform: translateY(1px);
+  }
+}
+@keyframes welcome-pop {
+  from {
     opacity: 1;
     transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-22px, -28px);
   }
 }
 @keyframes welcome-copy {
@@ -256,11 +340,11 @@
 @keyframes welcome-button {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.96);
+    scale: 0.96;
   }
-  to {
+  64% {
     opacity: 1;
-    transform: none;
+    scale: 1.035;
   }
 }
 @keyframes welcome-rise {
@@ -283,17 +367,6 @@
   100% {
     opacity: 1;
     transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .welcome-screen::after,
-  .welcome-bug,
-  .welcome-stars,
-  .welcome-lockup,
-  .welcome-intro,
-  .welcome-enter,
-  .welcome-hint {
-    animation: none;
   }
 }
 .brand-header {

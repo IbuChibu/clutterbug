@@ -8,6 +8,25 @@ async function enter(page: Page) {
   await button.click();
 }
 
+test("welcome supports immediate keyboard entry and reduced motion in demo mode", async ({
+  page,
+}) => {
+  await page.goto("/?demo=true");
+  const enterButton = page.getByRole("button", { name: "Enter Clutterbug" });
+  await enterButton.waitFor();
+  await page.keyboard.press("Tab");
+  await expect(enterButton).toBeFocused();
+  await expect(enterButton).toHaveCSS("opacity", "1");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("navigation")).toBeVisible();
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(enterButton).toBeVisible();
+  const welcome = page.locator(".welcome-screen");
+  expect(await welcome.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+});
+
 test("returning player, camera, failed inspection, refresh and isolated resets", async ({
   page,
 }) => {
