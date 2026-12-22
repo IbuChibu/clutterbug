@@ -63,6 +63,8 @@ test("two consecutive live Gemini missions on Render", async ({ page, baseURL })
     await button("Finish tidying").click();
     await upload(page, room, "after");
     await inspect(page, "Score transformation");
+    await button("See my score").or(button("Finish quest")).first().waitFor();
+    if (await button("See my score").isVisible()) await button("See my score").click();
     await expect(button("Finish quest")).toBeVisible();
     await expect(page.getByText(/previously analysed/i)).toHaveCount(0);
     const improvement = parseInt(

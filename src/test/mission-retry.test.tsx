@@ -6,6 +6,7 @@ import { savePhoto } from "@/lib/clutterbug/photos";
 import { loadGame, saveGame } from "@/lib/clutterbug/saves";
 import { generateMissionFn, evaluateMissionFn } from "@/lib/clutterbug/inspection.functions";
 import {
+  DEMO_RECOVERY_EVALUATION,
   DEMO_RECOVERY_MISSION,
   matchesDemoBefore,
   matchesDemoPair,
@@ -13,6 +14,10 @@ import {
 import { Route } from "@/routes/missions";
 
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@tanstack/react-router", async (original) => ({
+  ...(await original<typeof import("@tanstack/react-router")>()),
+  Link: "a",
+}));
 vi.mock("@/lib/clutterbug/inspection.functions", () => ({
   generateMissionFn: vi.fn(),
   evaluateMissionFn: vi.fn(),
@@ -188,6 +193,37 @@ describe("Mission recovery controls", () => {
     expect(savePhoto).not.toHaveBeenCalled();
     expect(loadGame("normal").draft).toBeNull();
   });
+
+  it.each(["workspace", "bedroom"])(
+    "shows the reveal only for a new discovery in a %s",
+    async (space) => {
+      vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+      saveGame("normal", {
+        ...freshGame("normal"),
+        draft: {
+          id: "test",
+          stage: "after",
+          checked: [],
+          mission: { ...DEMO_RECOVERY_MISSION, space_type: space },
+        },
+      });
+      vi.mocked(evaluateMissionFn).mockResolvedValueOnce(DEMO_RECOVERY_EVALUATION);
+      render(
+        <GameProvider mode="normal">
+          <Missions />
+        </GameProvider>,
+      );
+      await click("Score transformation");
+      await screen.findByText("QUEST COMPLETE");
+      if (space === "workspace") {
+        await screen.findByRole("dialog", { name: "Desk Beetle" });
+        await click("See my score");
+      }
+      await screen.findByRole("button", { name: "Finish quest" });
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(loadGame("normal").missions[0]?.bugs).toEqual(space === "workspace" ? [2] : []);
+    },
+  );
 
   it.each(["normal", "demo"] as const)(
     "preserves the %s draft on both failures and allows early finish",

@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { BugSprite } from "@/components/clutterbug/sprites";
+import { Discovery } from "@/components/clutterbug/discovery";
 import { MissionViewfinder } from "@/components/clutterbug/mission-viewfinder";
 import { useGame } from "@/components/clutterbug/game-context";
 import { ErrorBox, PrivacyNote, Stars } from "@/components/clutterbug/shared";
@@ -71,13 +72,14 @@ function Missions() {
   const stage = draft?.stage ?? "upload";
   const mission = draft?.mission;
   const result = state.missions.find((item) => item.id === resultId);
+  const discovery = BUGS.find((bug) => bug.id === result?.bugs[0]);
   const resultTitle = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (result) {
-      resultTitle.current?.focus({ preventScroll: true });
+      if (!discovery) resultTitle.current?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
-  }, [result]);
+  }, [result, discovery]);
 
   useEffect(() => {
     if (stage !== "active" || !draft?.startedAt) return;
@@ -374,6 +376,13 @@ function Missions() {
           </section>
         ) : result ? (
           <section className="guide-result">
+            {discovery && (
+              <Discovery
+                key={result.id}
+                bug={discovery}
+                onReturn={() => resultTitle.current?.focus({ preventScroll: true })}
+              />
+            )}
             <div className="guide-result-photo">
               {(["before", "after"] as const).map((side) => (
                 <figure key={side}>
