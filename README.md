@@ -147,4 +147,5 @@ Clutterbug began in Lovable and is now maintained independently on
 - [Architecture and system boundaries](docs/ARCHITECTURE.md)
 - [Development and Render deployment](docs/DEVELOPMENT.md)
 - [Milestones and future work](docs/MILESTONES.md)
+- [Product roadmap](docs/ROADMAP.md)
 - [Repository agent instructions](AGENTS.md)

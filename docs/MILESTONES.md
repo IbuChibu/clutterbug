@@ -1,8 +1,9 @@
 # Clutterbug milestones
 
 The [product guide](PRODUCT.md) defines the player experience. [Development](DEVELOPMENT.md)
-covers local checks and the Render service. The annotated release tag records the tested
-revision, live results and rollback point. Use `git tag -n99 -l 'v*'` to read release notes.
+covers local checks and the Render service. The [roadmap](ROADMAP.md) defines the post-release
+product direction. The annotated release tag records the tested revision, live results and
+rollback point. Use `git tag -n99 -l 'v*'` to read release notes.
 
 ## Delivery history
 
