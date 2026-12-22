@@ -96,11 +96,13 @@ and the [discovery rules](PRODUCT.md#bug-discoveries).
 
 ### R10 — Bug Cam
 
-- Add a user-triggered scan entry point.
-- Return clearly labelled possible sightings.
-- Connect confirmed discoveries to the evidence-based unlock system.
-- Add privacy messaging, request limits and failure states.
-- Measure whether Bug Cam increases completed missions before adding live continuous scanning.
+Implemented locally as a guided camera capture experience.
+
+- [x] Add a user-triggered camera entry point with upload fallback.
+- [x] Show clearly labelled upcoming-bug hints rather than claiming a confirmed discovery.
+- [x] Add zoom, dismissal, privacy messaging and camera failure states.
+- [ ] Run the full deployed Render smoke test and decide whether camera hints improve mission completion.
+- [ ] Do not add continuous scanning until the deliberate capture flow has evidence of value.
 
 ### R11 — First bug tank
 

@@ -13,15 +13,37 @@
 
 Local verification on 22 December 2026
 
-- All 130 unit tests, lint, TypeScript and the production build passed.
-- Ten of twelve browser tests passed, including a demo desk save with a ready Busy Bee.
-  The tablet Album and desktop Dex screenshots differed only within native select controls.
-  Reference images were retained. Live Gemini and deployment verification remain open.
+- All 133 unit tests, lint and the production build pass. The build still reports the existing
+  approximately 512 kB main-client chunk advisory.
+- R8 progression is implemented and covered by game, component and persistence tests. Gemini
+  remains server-only; deterministic code validates evidence, XP and unlocks.
+- The guided Bug Cam is implemented locally: it uses a deliberate device-camera capture with
+  1×–3× zoom, privacy copy, dismissible progress hints and no inspection until the player asks.
+- The demo presentation shell is implemented locally. Demo mode has an optional phone-frame
+  toggle with icon navigation and hidden scrollbars; it does not alter game or photo state.
+- Render verification and the next clean browser smoke test remain release tasks. The local
+  Playwright harness currently exits before serving its configured production port.
 
 The [product guide](PRODUCT.md) defines the player experience. [Development](DEVELOPMENT.md)
 covers local checks and the Render service. The [roadmap](ROADMAP.md) defines the post-release
 product direction. The annotated release tag records the tested revision, live results and
 rollback point. Use `git tag -n99 -l 'v*'` to read release notes.
+
+## Current delivery status
+
+| Area | Status | Notes |
+| --- | --- | --- |
+| Core mission loop | Complete | Welcome, before photo, Gemini inspection, timer, after photo, verified score and rewards are in place. |
+| Personal/demo separation | Complete | `?demo=true` has isolated progress, photos, reset behavior and populated sample history. |
+| Evidence-based progression | Complete | R8 rules pace discoveries, keep progress visible and award no more than one bug per eligible mission. |
+| Bug Cam | Implemented locally | Deliberate camera preview, zoom, capture and upcoming-bug hints are present; live Render smoke test still needed. |
+| Demo phone presentation | Implemented locally | Demo-only phone frame, icon navigation and hidden scrollbars are present; deploy and verify visually on Render. |
+| Animated 24×24 Bug Dex | Not started | The experimental sprite branch was reverted; the current larger sprites remain the stable baseline. |
+| Bug tank | Planned | R11 remains future work after the Bug Dex foundation is stable. |
+
+The next practical release step is to push the current presentation and Bug Cam commits, wait for
+Render, then run the complete demo journey and record the deployed result here. Do not start R9
+until the stable collection screen has a shared sprite design that passes a visual review.
 
 ## Delivery history
 
