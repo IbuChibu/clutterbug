@@ -71,7 +71,7 @@ test("two consecutive live Gemini missions on Render", async ({ page, baseURL })
     expect(improvement).toBeGreaterThan(0);
     expect(improvement).toBeLessThanOrEqual(100);
     await expect(page.getByLabel(/[1-5] out of 5 stars/)).toBeVisible();
-    lastAward = parseInt(await page.locator(".guide-result > strong").innerText());
+    lastAward = parseInt(await page.getByText(/^\+\d+ XP$/).innerText());
     expect(lastAward).toBeGreaterThan(0);
     expect(lastAward).toBeLessThanOrEqual(maxXP);
     total += lastAward;

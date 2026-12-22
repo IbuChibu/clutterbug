@@ -1,10 +1,22 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Camera, CheckCircle2, Clock, Flag, Images, Trash2, Upload } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Camera,
+  CheckCircle2,
+  Clock,
+  Flag,
+  Images,
+  ScanLine,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { BugSprite } from "@/components/clutterbug/sprites";
+import { MissionViewfinder } from "@/components/clutterbug/mission-viewfinder";
 import { useGame } from "@/components/clutterbug/game-context";
 import { ErrorBox, PrivacyNote, Stars } from "@/components/clutterbug/shared";
 import { usePhoto } from "@/components/clutterbug/use-photo";
@@ -59,6 +71,13 @@ function Missions() {
   const stage = draft?.stage ?? "upload";
   const mission = draft?.mission;
   const result = state.missions.find((item) => item.id === resultId);
+  const resultTitle = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (result) {
+      resultTitle.current?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }, [result]);
 
   useEffect(() => {
     if (stage !== "active" || !draft?.startedAt) return;
@@ -287,9 +306,18 @@ function Missions() {
     );
   }
 
+  const beforeStep = !loading && !result && (!before || !mission);
   return (
     <>
-      <main className="mission-guide">
+      <div
+        className={
+          beforeStep
+            ? "mission-guide mission-before"
+            : result
+              ? "mission-guide mission-complete"
+              : "mission-guide"
+        }
+      >
         <input
           ref={input}
           type="file"
@@ -298,11 +326,25 @@ function Missions() {
           aria-label="Upload mission photograph"
           onChange={(event) => void choose(event.target.files?.[0])}
         />
-        <header className="guide-header">
-          <div>
-            <span className="eyebrow">{result ? "QUEST COMPLETE" : stepLabel(stage, loading)}</span>
-            <h1>{result?.mission.mission_name ?? mission?.mission_name ?? "Your tidy quest"}</h1>
-          </div>
+        <header className={beforeStep ? "capture-header" : "guide-header"}>
+          {beforeStep ? (
+            <div className="capture-progress">
+              <span>STEP 1 OF 4</span>
+              <span className="capture-meter" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+            </div>
+          ) : (
+            <div>
+              <span className="eyebrow">
+                {result ? "QUEST COMPLETE" : stepLabel(stage, loading)}
+              </span>
+              <h1>{result?.mission.mission_name ?? mission?.mission_name ?? "Your tidy quest"}</h1>
+            </div>
+          )}
           {draft && !result && (
             <button
               className="guide-discard"
@@ -331,100 +373,115 @@ function Missions() {
             </p>
           </section>
         ) : result ? (
-          <section className="guide-card guide-result">
+          <section className="guide-result">
             <div className="guide-result-photo">
-              <ResultPhoto id={result.id} side="after" />
+              {(["before", "after"] as const).map((side) => (
+                <figure key={side}>
+                  <ResultPhoto id={result.id} side={side} />
+                  <figcaption>{side}</figcaption>
+                </figure>
+              ))}
+              <ArrowRight aria-hidden="true" />
             </div>
-            <span className="eyebrow">MISSION COMPLETE!</span>
-            {result.source === "demo-recovery" && (
-              <span className="recovery-badge">Previously analysed result</span>
-            )}
-            <strong>+{result.evaluation.total_xp_earned} XP</strong>
-            <h2>{result.evaluation.percentage_improvement}% less clutter</h2>
-            <Stars value={result.evaluation.star_rating} />
-            <p>{result.evaluation.victory_message}</p>
-            {currentLevel > previousLevel && (
-              <span className="level-badge">LEVEL UP! · LV. {currentLevel}</span>
-            )}
+            <div className="quest-rewards">
+              <h2 ref={resultTitle} tabIndex={-1}>
+                <span>{result.evaluation.percentage_improvement}%</span> less clutter
+              </h2>
+              {result.source === "demo-recovery" && (
+                <span className="recovery-badge">Previously analysed result</span>
+              )}
+              <div className="quest-awards">
+                <strong>+{result.evaluation.total_xp_earned} XP</strong>
+                <Stars value={result.evaluation.star_rating} />
+                {currentLevel > previousLevel && (
+                  <span className="level-badge">LEVEL UP! · LV. {currentLevel}</span>
+                )}
+              </div>
+              <p>{result.evaluation.victory_message}</p>
+            </div>
             {result.bugs.length > 0 && (
-              <div className="guide-discoveries">
-                {result.bugs.map((id) => (
-                  <div key={id}>
-                    <BugSprite id={id} />
-                    <span>{BUGS.find((bug) => bug.id === id)?.name}</span>
-                  </div>
-                ))}
+              <div className="quest-finds">
+                <h3>
+                  {result.bugs.length === 1
+                    ? "New companion!"
+                    : `${result.bugs.length} new companions!`}
+                </h3>
+                <div className="guide-discoveries">
+                  {result.bugs.map((id) => (
+                    <div key={id}>
+                      <BugSprite id={id} />
+                      <span>{BUGS.find((bug) => bug.id === id)?.name}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
-            <div className="guide-links">
-              <Link to="/bug-dex">
-                <BookOpen /> Bug Dex
-              </Link>
-              <Link to="/tidy-album">
-                <Images /> Tidy Album
-              </Link>
+            <div className="quest-actions">
+              <div className="guide-links">
+                <Link to="/bug-dex">
+                  <BookOpen /> Bug Dex
+                </Link>
+                <Link to="/tidy-album">
+                  <Images /> Tidy Album
+                </Link>
+              </div>
+              <Button variant="pixel" className="guide-primary" onClick={resetView}>
+                <Flag /> Finish quest
+              </Button>
             </div>
-            <Button variant="pixel" className="guide-primary" onClick={resetView}>
-              <Flag /> Finish quest
-            </Button>
           </section>
-        ) : !before ? (
-          <section className="guide-card">
-            <div className="guide-copy">
-              <span className="eyebrow">STEP 1 OF 4</span>
-              <h2>Show us the space</h2>
-              <p>Choose one area you would like to make calmer.</p>
+        ) : !before || !mission ? (
+          <>
+            <div className="capture-copy">
+              <h1>{before ? "Ready for inspection" : "Show us the space"}</h1>
+              <p>
+                {before
+                  ? "Gemini will turn what it sees into a short tidying quest."
+                  : "Choose one small area and fit it all in the frame."}
+              </p>
             </div>
-            <PhotoBay
-              side="before"
-              src=""
-              id={undefined}
+            <button
+              className="capture-frame"
+              aria-label={before ? "Replace before photo" : "Open camera for before photo"}
+              title={before ? "Replace photo" : "Open camera"}
               disabled={saving}
-              saving={saving}
-              onUpload={() => openPhoto("before")}
-              onCamera={() => openCamera("before")}
-            />
-            <PrivacyNote />
-            <div className="guide-photo-actions">
+              onClick={() => (before ? openPhoto("before") : openCamera("before"))}
+            >
+              {before ? (
+                <img src={before} alt="Your space before tidying" />
+              ) : (
+                <MissionViewfinder />
+              )}
+            </button>
+            <div className="capture-actions">
               <Button
                 variant="pixel"
                 className="guide-primary"
-                onClick={() => openCamera("before")}
+                onClick={() => (before ? void analyse() : openCamera("before"))}
                 disabled={saving}
               >
-                <Camera /> {saving ? "Saving photo…" : "Take before photo"}
+                {before ? <ScanLine /> : <Camera />}
+                {saving
+                  ? "Saving photo…"
+                  : !before
+                    ? "Take before photo"
+                    : error
+                      ? "Retry analysis"
+                      : "Analyse space"}
               </Button>
-              <Button variant="outline" onClick={() => openPhoto("before")} disabled={saving}>
-                <Upload /> Upload photo
-              </Button>
+              <div className="capture-options">
+                {before && (
+                  <Button variant="outline" onClick={() => openCamera("before")} disabled={saving}>
+                    <Camera /> Retake
+                  </Button>
+                )}
+                <Button variant="outline" onClick={() => openPhoto("before")} disabled={saving}>
+                  <Upload /> Upload photo
+                </Button>
+              </div>
+              <PrivacyNote />
             </div>
-          </section>
-        ) : !mission ? (
-          <section className="guide-card">
-            <div className="guide-copy">
-              <span className="eyebrow">STEP 1 OF 4</span>
-              <h2>Ready for inspection</h2>
-              <p>Clutterbug will spot a few practical actions for this exact space.</p>
-            </div>
-            <PhotoBay
-              side="before"
-              src={before}
-              id={undefined}
-              disabled={false}
-              saving={saving}
-              onUpload={() => openPhoto("before")}
-              onCamera={() => openCamera("before")}
-            />
-            <PrivacyNote />
-            <Button
-              variant="pixel"
-              className="guide-primary"
-              onClick={() => void analyse()}
-              disabled={saving}
-            >
-              <Flag /> {error ? "Retry analysis" : "Analyse space"}
-            </Button>
-          </section>
+          </>
         ) : stage === "briefing" ? (
           <section className="guide-card">
             <div className="guide-copy">
@@ -568,7 +625,7 @@ function Missions() {
             )}
           </div>
         )}
-      </main>
+      </div>
 
       <Dialog open={discard} onOpenChange={setDiscard}>
         <DialogContent className="retro-dialog">

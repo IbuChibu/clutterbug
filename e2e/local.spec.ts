@@ -26,6 +26,15 @@ test("returning player, camera, failed inspection, refresh and isolated resets",
   await button("Start mission").click();
   await page.getByText("Take before photo", { exact: true }).click();
   await button("Capture photo").click();
+  const preview = page.getByAltText("Your space before tidying");
+  const original = await preview.evaluate((img: HTMLImageElement) => img.src);
+  await button("Retake").click();
+  await button("Capture photo").click();
+  await expect(preview).not.toHaveAttribute("src", original);
+  const replacement = page.waitForEvent("filechooser");
+  await button("Replace before photo").click();
+  await (await replacement).setFiles("public/samples/bedroom-before.jpg");
+  await expect(preview).toHaveJSProperty("naturalWidth", 547);
   await button("Analyse space").click();
   await expect(button("Retry analysis")).toBeVisible();
   await expect(page.getByText(/previously analysed/i)).toHaveCount(0);
@@ -60,6 +69,38 @@ test("returning player, camera, failed inspection, refresh and isolated resets",
   await page.goto("/tidy-album?demo=true");
   await expect(page.getByRole("article")).toHaveCount(2);
 });
+
+for (const [width, height] of [
+  [320, 568],
+  [390, 844],
+  [768, 1024],
+  [1280, 600],
+  [1440, 900],
+] as const) {
+  test(`before photo controls at ${width} × ${height}`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/missions?demo=true");
+    const button = (name: string) => page.getByRole("button", { name, exact: true });
+    await button("Start mission").click();
+    await expect(page.getByText("STEP 1 OF 4")).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: testInfo.outputPath("empty.png"), fullPage: true });
+    await expect(button("Take before photo")).toBeInViewport({ ratio: 1 });
+    const chooser = page.waitForEvent("filechooser");
+    await button("Upload photo").click();
+    await (await chooser).setFiles("public/samples/bedroom-before.jpg");
+    await page
+      .getByAltText("Your space before tidying")
+      .evaluate((img: HTMLImageElement) => img.decode());
+    await page.screenshot({ path: testInfo.outputPath("preview.png"), fullPage: true });
+    await expect(button("Analyse space")).toBeInViewport({ ratio: 1 });
+    await expect(button("Retake")).toBeVisible();
+    await expect(page.getByText("Google Gemini checks photos on request")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+  });
+}
 
 for (const [name, width, height, path] of [
   ["phone", 390, 844, "/"],
