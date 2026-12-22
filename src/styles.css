@@ -154,6 +154,85 @@
   z-index: 20;
 }
 
+/* The frame is rendered inside a desktop viewport, so repeat the key mobile
+   breakpoints for its contained interface rather than relying on viewport media queries. */
+.phone-preview-mode .brand-header {
+  height: 83px;
+  gap: 4px;
+}
+
+.phone-preview-mode .wordmark {
+  font-size: 29px;
+}
+
+.phone-preview-mode .brand-tagline {
+  font-size: 11px;
+}
+
+.phone-preview-mode .brand-header .brand-icon {
+  width: 38px;
+  height: 38px;
+}
+
+.phone-preview-mode .player-label {
+  display: none;
+}
+
+.phone-preview-mode .main-nav {
+  gap: 4px;
+}
+
+.phone-preview-mode .nav-tab {
+  min-width: 0;
+  height: 44px;
+  padding: 0 4px;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.phone-preview-mode .nav-tab svg {
+  width: 16px;
+  height: 16px;
+}
+
+.phone-preview-mode .dashboard-columns,
+.phone-preview-mode .album-grid {
+  grid-template-columns: 1fr;
+}
+
+.phone-preview-mode .dex-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (max-width: 420px) {
+  .phone-preview-mode .wordmark {
+    font-size: 24px;
+  }
+
+  .phone-preview-mode .brand-tagline {
+    font-size: 9px;
+  }
+
+  .phone-preview-mode .brand-header .brand-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .phone-preview-mode .brand-header > a {
+    gap: 6px;
+  }
+
+  .phone-preview-mode .nav-tab {
+    gap: 3px;
+    font-size: 13px;
+  }
+
+  .phone-preview-mode .nav-tab svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
 @media (min-width: 900px) {
   body:has(.phone-preview-mode) {
     background:
