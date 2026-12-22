@@ -10,6 +10,7 @@ import {
   previewDeletion,
   stats,
   unlockProgress,
+  upcomingBugs,
   type CompletedMission,
 } from "./game";
 import { validateEvaluation } from "./schemas";
@@ -109,6 +110,17 @@ describe("Fresh game and levels", () => {
   });
 });
 describe("Deterministic bug discoveries", () => {
+  it("previews only upcoming bugs in progress order and reserves the King for last", () => {
+    const demo = freshGame("demo");
+    const next = upcomingBugs(demo.missions).map((b) => b.id);
+    expect(next[0]).toBe(7);
+    expect(next.filter((id) => [1, 4, 5, 10, 20].includes(id))).toEqual([]);
+    expect(
+      upcomingBugs([record({ bugs: Array.from({ length: 18 }, (_, i) => i + 2) })]).map(
+        (b) => b.id,
+      ),
+    ).toEqual([20]);
+  });
   it("001 stays unlocked independently of missions", () => {
     expect(unlockProgress(1, [])).toBe(1);
     expect(unlockProgress(1, [record()])).toBe(1);

@@ -493,6 +493,14 @@ export function unlockProgress(id: number, missions: CompletedMission[]) {
   return progress(id, missions);
 }
 
+export function upcomingBugs(missions: CompletedMission[]) {
+  const owned = new Set(discoveredBugs(missions).map((bug) => bug.id));
+  return BUGS.filter((bug) => !owned.has(bug.id) && (bug.id !== 20 || owned.size === 19))
+    .map((bug) => ({ bug, fraction: Math.min(1, unlockProgress(bug.id, missions) / bug.target) }))
+    .sort((a, b) => b.fraction - a.fraction)
+    .map(({ bug }) => bug);
+}
+
 // Replay pre-R8 saves without trusting their stored award lists.
 function classicAwards(history: CompletedMission[], owned: Set<number>) {
   const awards = BUGS.filter((b) => {

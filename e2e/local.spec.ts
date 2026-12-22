@@ -84,6 +84,13 @@ test("returning player, camera, failed inspection, refresh and isolated resets",
   await page.getByRole("link", { name: "Start Mission" }).click();
   await button("Start mission").click();
   await page.getByText("Take before photo", { exact: true }).click();
+  await expect(page.locator(".camera-visitor")).toHaveCount(2);
+  await expect(page.getByText(/Desk Beetle & Paper Muncher/)).toBeVisible();
+  await button("Zoom in").click();
+  await expect(page.getByLabel("Camera zoom")).toHaveValue("1.5");
+  await button("Show upcoming bugs").click();
+  await expect(page.locator(".camera-visitor")).toHaveCount(0);
+  await button("Show upcoming bugs").click();
   await button("Capture photo").click();
   const preview = page.getByAltText("Your space before tidying");
   const original = await preview.evaluate((img: HTMLImageElement) => img.src);

@@ -68,6 +68,11 @@ and replay the remaining missions in order. Lady Tidy always stays.
 
 ## Bug discoveries
 
+Bug Cam frames both photos with a centred 1×–3× digital zoom. The two closest locked
+bugs from Home can visit the preview. Players can hide them. These are progress hints
+only. The camera saves just the cropped video frame and sends nothing for inspection
+until the player requests it.
+
 Each new mission can welcome one bug at most. A verified improvement with at least one
 fully completed task earning XP counts. Partial work still earns its verified XP.
 The game prioritises a matching task, then a matching space, then other ready goals in

@@ -176,7 +176,10 @@ describe("Mission recovery controls", () => {
       mediaDevices: { getUserMedia: async () => ({ getTracks: () => [] }) },
     });
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+    const drawImage = vi.fn();
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage,
+    } as unknown as CanvasRenderingContext2D);
     const encode = vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(() => {});
     await start();
     fireEvent.click(screen.getByText("Take before photo"));
@@ -186,7 +189,9 @@ describe("Mission recovery controls", () => {
     await waitFor(() => expect(preview.srcObject).toBeTruthy());
     Object.defineProperties(preview, { videoWidth: { value: 640 }, videoHeight: { value: 480 } });
     fireEvent.loadedMetadata(preview);
+    fireEvent.change(screen.getByLabelText("Camera zoom"), { target: { value: "2" } });
     await click("Capture photo");
+    expect(drawImage).toHaveBeenCalledWith(preview, 160, 120, 320, 240, 0, 0, 320, 240);
     await click("Close");
     const complete = encode.mock.calls[0]![0];
     await act(async () => complete(new Blob(["frame"], { type: "image/jpeg" })));

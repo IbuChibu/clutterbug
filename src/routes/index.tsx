@@ -8,7 +8,7 @@ import { BugSprite, Garden } from "@/components/clutterbug/sprites";
 import { XPBar, MissionDetails } from "@/components/clutterbug/shared";
 import { AlbumCard } from "@/components/clutterbug/album-card";
 import {
-  BUGS,
+  upcomingBugs,
   stats,
   discoveredBugs,
   unlockProgress,
@@ -29,13 +29,7 @@ function Home() {
   const s = stats(state.missions);
   const bugs = discoveredBugs(state.missions);
   const [selected, setSelected] = useState<CompletedMission | null>(null);
-  const closest = BUGS.filter(
-    (b) => (b.id !== 20 || bugs.length === 19) && !bugs.some((x) => x.id === b.id),
-  ).sort(
-    (a, b) =>
-      unlockProgress(b.id, state.missions) / b.target -
-      unlockProgress(a.id, state.missions) / a.target,
-  )[0];
+  const closest = upcomingBugs(state.missions)[0];
   const daily = state.missions.some(
     (m) => new Date(m.completedAt).toDateString() === new Date().toDateString(),
   );

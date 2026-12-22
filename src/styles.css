@@ -2632,36 +2632,226 @@
     font-size: 20px;
   }
 }
-.camera-dialog {
-  width: min(calc(100vw - 24px), 560px);
+.retro-dialog.camera-dialog {
+  --camera-controls: 334px;
+  width: min(calc(100vw - 20px), 680px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  background: #153d33;
+  color: var(--primary-foreground);
+  padding: 18px;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: 14px;
+  box-shadow: 0 5px 0 var(--ink);
+}
+.camera-dialog h2 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font: 600 26px var(--font-pixel);
+}
+.camera-dialog h2 span {
+  font: 700 11px var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  background: #ffda77;
+  color: var(--ink);
+  padding: 4px 8px;
+  border-radius: 3px;
+}
+.camera-dialog > button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  top: 8px;
+  right: 6px;
+}
+.camera-dialog > p {
+  color: inherit;
 }
 .camera-preview {
   position: relative;
   display: grid;
-  min-height: 260px;
+  justify-self: center;
+  align-self: center;
   overflow: hidden;
   place-items: center;
-  border: 2px solid var(--ink);
+  box-shadow: 0 0 0 3px var(--ink);
+  border-radius: 6px;
+  margin: 6px 0;
   background: #181818;
   color: white;
 }
 .camera-preview video {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  max-height: 62vh;
-  object-fit: cover;
+  height: 100%;
 }
 .camera-preview > span {
   position: absolute;
   z-index: 1;
 }
-.camera-actions {
+.camera-guides {
+  position: absolute;
+  inset: 6%;
   display: grid;
-  gap: 12px;
+  place-items: center;
+  color: white;
+  filter: drop-shadow(0 1px 2px #0009);
 }
-.camera-actions > button {
-  width: 100%;
-  min-height: 48px;
+.camera-guides i {
+  position: absolute;
+  width: clamp(18px, 6%, 32px);
+  aspect-ratio: 1;
+  border: solid #ffda77;
+  border-width: 4px 0 0 4px;
+}
+.camera-guides i:nth-child(1) {
+  left: 0;
+  top: 0;
+}
+.camera-guides i:nth-child(2) {
+  right: 0;
+  top: 0;
+  rotate: 90deg;
+}
+.camera-guides i:nth-child(3) {
+  bottom: 0;
+  right: 0;
+  rotate: 180deg;
+}
+.camera-guides i:nth-child(4) {
+  bottom: 0;
+  left: 0;
+  rotate: 270deg;
+}
+.camera-visitor {
+  position: absolute;
+  top: 13%;
+  left: 10%;
+  width: clamp(30px, 10%, 48px);
+  filter: drop-shadow(1px 1px 0 white) drop-shadow(-1px -1px 0 white) drop-shadow(0 3px 2px #0006);
+  animation: bug-cross 10s linear infinite alternate;
+}
+.camera-visitor + .camera-visitor {
+  top: auto;
+  bottom: 13%;
+  left: 78%;
+  animation-direction: alternate-reverse;
+  animation-duration: 13s;
+}
+.camera-visitor .bug-sprite {
+  display: block;
+  animation: bug-bob 950ms steps(4) infinite alternate;
+}
+@keyframes bug-cross {
+  from {
+    left: 10%;
+  }
+  to {
+    left: 78%;
+  }
+}
+@keyframes bug-bob {
+  from {
+    transform: translateY(3px) rotate(-8deg);
+  }
+  to {
+    transform: translateY(-4px) rotate(8deg);
+  }
+}
+.camera-zoom,
+.camera-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.camera-zoom input {
+  width: min(45%, 220px);
+  height: 44px;
+  accent-color: #ffda77;
+}
+.camera-zoom output {
+  font: 18px var(--font-pixel);
+  width: 4ch;
+}
+.camera-zoom button,
+.camera-actions button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.camera-zoom button:disabled,
+.camera-actions button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.camera-actions:has(.camera-shutter) {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+.camera-actions button {
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.camera-actions button[aria-pressed="true"] {
+  color: #ffda77;
+}
+.camera-actions .camera-shutter {
+  width: 62px;
+  height: 62px;
+  background: #ffda77;
+  color: var(--ink);
+  border-radius: 50%;
+  outline: 3px solid var(--primary-foreground);
+  outline-offset: 3px;
+  margin: 6px;
+}
+.camera-actions .camera-shutter:focus-visible {
+  outline-color: var(--sprite-highlight);
+}
+.camera-actions .camera-shutter:active {
+  scale: 0.92;
+}
+.camera-hint {
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.camera-hint::first-line {
+  font-weight: 700;
+  color: #ffda77;
+}
+@media (max-height: 480px) and (min-width: 560px) {
+  .retro-dialog.camera-dialog:has(.camera-preview) {
+    --camera-controls: 74px;
+    grid-template-columns: minmax(0, 1fr) 230px;
+    align-items: center;
+    padding: 12px;
+    gap: 4px 16px;
+  }
+  .camera-preview {
+    grid-area: 1 / 1 / 6 / 2;
+  }
+  .camera-zoom input {
+    min-width: 0;
+  }
+  .camera-dialog h2 {
+    font-size: 21px;
+  }
+  .camera-dialog > button {
+    top: 2px;
+    right: 2px;
+  }
 }
 .guide-mission-stats {
   display: grid;

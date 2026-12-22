@@ -4,11 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
+  Bug,
   Camera,
   CheckCircle2,
   Clock,
   Flag,
   Images,
+  Minus,
+  Plus,
   ScanLine,
   Trash2,
   Upload,
@@ -29,7 +32,7 @@ import {
 import { generateMissionFn, evaluateMissionFn } from "@/lib/clutterbug/inspection.functions";
 import { getPhoto, savePhoto, deletePhotos } from "@/lib/clutterbug/photos";
 import { validatePhoto } from "@/lib/clutterbug/schemas";
-import { BUGS, stats, type Draft } from "@/lib/clutterbug/game";
+import { BUGS, stats, upcomingBugs, type Draft } from "@/lib/clutterbug/game";
 import {
   DEMO_RECOVERY_EVALUATION,
   DEMO_RECOVERY_MISSION,
@@ -686,6 +689,11 @@ function CameraCapture({
   onUpload: () => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
+  const { state } = useGame();
+  const visitors = open ? upcomingBugs(state.missions).slice(0, 2) : [];
+  const [zoom, setZoom] = useState(1);
+  const [showBugs, setShowBugs] = useState(true);
+  const [ratio, setRatio] = useState(4 / 3);
   const [cameraError, setCameraError] = useState("");
   const [ready, setReady] = useState(false);
 
@@ -696,6 +704,7 @@ function CameraCapture({
     let preview: HTMLVideoElement | null = null;
     setCameraError("");
     setReady(false);
+    setZoom(1);
 
     function releaseCamera() {
       stream?.getTracks().forEach((track) => track.stop());
@@ -710,7 +719,11 @@ function CameraCapture({
         }
         stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
-          video: { facingMode: { ideal: "environment" } },
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+          },
         });
         if (cancelled) return releaseCamera();
         preview = video.current;
@@ -743,9 +756,25 @@ function CameraCapture({
     const captureStream = source?.srcObject;
     if (!source || !captureStream || !source.videoWidth || !source.videoHeight) return;
     const canvas = document.createElement("canvas");
-    canvas.width = source.videoWidth;
-    canvas.height = source.videoHeight;
-    canvas.getContext("2d")?.drawImage(source, 0, 0);
+    // Match the centred preview scale. Only video pixels go into the JPEG.
+    canvas.width = Math.round(source.videoWidth / zoom);
+    canvas.height = Math.round(source.videoHeight / zoom);
+    const context = canvas.getContext("2d");
+    if (!context) {
+      setCameraError("The photo could not be captured. Please try uploading instead.");
+      return;
+    }
+    context.drawImage(
+      source,
+      (source.videoWidth - canvas.width) / 2,
+      (source.videoHeight - canvas.height) / 2,
+      canvas.width,
+      canvas.height,
+      0,
+      0,
+      canvas.width,
+      canvas.height,
+    );
     canvas.toBlob(
       (blob) => {
         // Encoding can finish after the player closes or reopens the camera.
@@ -764,31 +793,123 @@ function CameraCapture({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="retro-dialog camera-dialog">
-        <DialogTitle className="font-pixel text-2xl">Take {side} photo</DialogTitle>
+        <DialogTitle>
+          <ScanLine aria-hidden="true" /> Bug Cam <span>{side}</span>
+        </DialogTitle>
         <DialogDescription>
-          Allow camera access, then frame the same area you want Clutterbug to inspect.
+          {side === "before"
+            ? "Frame the space you want to tidy."
+            : "Match the angle of your before photo."}
         </DialogDescription>
-        <div className="camera-preview">
-          {!cameraError && !ready && <span role="status">Opening camera…</span>}
-          <video
-            ref={video}
-            muted
-            playsInline
-            onLoadedMetadata={() => setReady(true)}
-            aria-label={`Live camera preview for ${side} photo`}
-          />
-        </div>
+        {!cameraError && (
+          <div
+            className="camera-preview"
+            style={{
+              aspectRatio: ratio,
+              width: `min(100%, max(150px, 100dvh - var(--camera-controls)) * ${ratio})`,
+            }}
+          >
+            {!ready && <span role="status">Opening camera…</span>}
+            <video
+              ref={video}
+              muted
+              playsInline
+              style={{ transform: `scale(${zoom})` }}
+              onResize={(event) => {
+                const { videoWidth, videoHeight } = event.currentTarget;
+                if (videoHeight) setRatio(videoWidth / videoHeight);
+              }}
+              onLoadedMetadata={(event) => {
+                const { videoWidth, videoHeight } = event.currentTarget;
+                if (videoHeight) setRatio(videoWidth / videoHeight);
+                setReady(true);
+              }}
+              aria-label={`Live camera preview for ${side} photo`}
+            />
+            {ready && (
+              <>
+                <div className="camera-guides" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                  <Plus />
+                </div>
+                {showBugs &&
+                  visitors.map((bug) => (
+                    <div key={bug.id} className="camera-visitor" aria-hidden="true">
+                      <BugSprite id={bug.id} />
+                    </div>
+                  ))}
+              </>
+            )}
+          </div>
+        )}
         {cameraError && <ErrorBox message={cameraError} />}
+        {!cameraError && (
+          <div className="camera-zoom">
+            <button
+              onClick={() => setZoom(Math.max(1, zoom - 0.5))}
+              disabled={!ready || zoom === 1}
+              aria-label="Zoom out"
+            >
+              <Minus />
+            </button>
+            <input
+              aria-label="Camera zoom"
+              type="range"
+              min="1"
+              max="3"
+              step="0.1"
+              value={zoom}
+              disabled={!ready}
+              onChange={(event) => setZoom(event.currentTarget.valueAsNumber)}
+            />
+            <button
+              onClick={() => setZoom(Math.min(3, zoom + 0.5))}
+              disabled={!ready || zoom === 3}
+              aria-label="Zoom in"
+            >
+              <Plus />
+            </button>
+            <output>{zoom.toFixed(1)}×</output>
+          </div>
+        )}
         <div className="camera-actions">
+          <button aria-label="Upload instead" onClick={onUpload}>
+            <Upload />
+            Upload
+          </button>
           {!cameraError && (
-            <Button variant="pixel" onClick={takePhoto} disabled={!ready}>
-              <Camera /> Capture photo
-            </Button>
+            <>
+              <button
+                className="camera-shutter"
+                aria-label="Capture photo"
+                onClick={takePhoto}
+                disabled={!ready}
+              >
+                <Camera />
+              </button>
+              {visitors.length > 0 && (
+                <button
+                  aria-label="Show upcoming bugs"
+                  aria-pressed={showBugs}
+                  onClick={() => setShowBugs(!showBugs)}
+                >
+                  <Bug />
+                  Bugs
+                </button>
+              )}
+            </>
           )}
-          <Button variant="outline" onClick={onUpload}>
-            <Upload /> Upload instead
-          </Button>
         </div>
+        {ready && !cameraError && visitors.length > 0 && (
+          <p className="camera-hint" style={{ visibility: showBugs ? "visible" : "hidden" }}>
+            Up next · {visitors.map((b) => b.name).join(" & ")}
+            <br />
+            Bugs stay out of your photo.
+          </p>
+        )}
       </DialogContent>
     </Dialog>
   );
