@@ -57,6 +57,9 @@ The DEMO badge and URL flag persist through tab changes and refreshes.
 Each mode remembers its own name, progress, draft and photos across visits. Neither reset may
 affect the other game or unrelated browser data.
 
+On a laptop, demo mode also offers a phone-preview toggle in the header. This only changes the
+presentation shell for showcasing the mobile layout; it does not change game state or photo data.
+
 When upgrading existing saves, keep personal missions, names, photos and unfinished quests.
 Remove bundled sample history and recalculate XP, levels and discoveries. Displayed totals may
 decrease. Preserve previously completed desk recoveries with their provenance. Never insert

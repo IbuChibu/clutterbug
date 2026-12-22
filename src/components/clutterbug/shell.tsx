@@ -1,6 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Pencil, Star, Settings, Trash2 } from "lucide-react";
+import { MonitorSmartphone, Pencil, Star, Settings, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { BugSprite } from "./sprites";
@@ -42,6 +42,7 @@ export function GameShell({ children }: { children: ReactNode }) {
   const [clearingDialog, setClearingDialog] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [clearError, setClearError] = useState("");
+  const [phonePreview, setPhonePreview] = useState(false);
   const [welcome, setWelcome] = useState<"checking" | "show" | "hidden">(() =>
     location.pathname === "/" ? "checking" : "hidden",
   );
@@ -65,7 +66,7 @@ export function GameShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="app-shell">
+    <div className={phonePreview ? "app-shell phone-preview-mode" : "app-shell"}>
       <header className="brand-header">
         <Link to="/" aria-label="Clutterbug home" className="flex items-center gap-3">
           <div className="brand-icon size-12">
@@ -85,6 +86,18 @@ export function GameShell({ children }: { children: ReactNode }) {
           </div>
         </Link>
         <div className="flex items-center gap-1">
+          {demo && (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={phonePreview ? "Exit phone preview" : "Show phone preview"}
+              aria-pressed={phonePreview}
+              title={phonePreview ? "Exit phone preview" : "Show phone preview"}
+              onClick={() => setPhonePreview((shown) => !shown)}
+            >
+              <MonitorSmartphone />
+            </Button>
+          )}
           <Button
             variant="ghost"
             className="h-auto px-1 gap-2"

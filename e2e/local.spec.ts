@@ -67,6 +67,27 @@ test("welcome supports immediate keyboard entry and reduced motion in demo mode"
   expect(await welcome.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
 });
 
+test("demo phone preview toggles the mobile frame", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/?demo=true");
+  await enter(page);
+
+  const toggle = page.getByRole("button", { name: "Show phone preview" });
+  await expect(toggle).toBeVisible();
+  await toggle.click();
+  await expect(page.locator(".phone-preview-mode")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Exit phone preview" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  expect(
+    await page.locator(".phone-preview-mode").evaluate((el) => el.getBoundingClientRect().width),
+  ).toBeLessThan(450);
+
+  await page.getByRole("button", { name: "Exit phone preview" }).click();
+  await expect(page.locator(".phone-preview-mode")).toHaveCount(0);
+});
+
 test("returning player, camera, failed inspection, refresh and isolated resets", async ({
   page,
 }) => {
