@@ -139,6 +139,12 @@
     0 30px 70px color-mix(in oklch, var(--ink) 24%, transparent);
   position: relative;
   isolation: isolate;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.phone-preview-mode::-webkit-scrollbar {
+  display: none;
 }
 
 .phone-preview-mode::before {
@@ -187,7 +193,7 @@
   height: 44px;
   padding: 0 4px;
   gap: 6px;
-  font-size: 15px;
+  font-size: 0;
 }
 
 .phone-preview-mode .nav-tab svg {
@@ -234,6 +240,10 @@
 }
 
 @media (min-width: 900px) {
+  body:has(.phone-preview-mode) {
+    overflow: hidden;
+  }
+
   body:has(.phone-preview-mode) {
     background:
       radial-gradient(
